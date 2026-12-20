@@ -2,7 +2,7 @@
 
 *3D Fortune-Telling Spinning Top*
 
-[Open Lucky Spinning Top](https://peterkuo.github.io/lucky-top/) · [Web Apps directory](https://peterkuo.github.io/apps/)
+[Open Lucky Spinning Top](https://peterkuo.github.io/lucky-top/) · [Web Apps directory](https://peterkuo.github.io/webApps/)
 
 **Lucky Spinning Top** brings an eight-sided brass top to your phone, tablet or desktop. Flick across the wood or tap once. When the top settles on its side, read the wish on its upper face.
 
