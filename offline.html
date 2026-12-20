@@ -1,0 +1,1758 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#23130e">
+  <meta name="description" content="LuckyTop · 3D Fortune-Telling Spinning Top — flick a brass spinning top and discover a small wish for your day.">
+  <title>LuckyTop · 3D Fortune-Telling Spinning Top</title>
+  <meta name="apple-mobile-web-app-title" content="Lucky Spinning Top">
+  <meta name="robots" content="noindex">
+  <style>
+:root { font: 100%/1.5 system-ui,sans-serif; background:#23130e; color:#ffeac6 }
+* { box-sizing:border-box }
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px,6svh,72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+body { margin:0; overflow:hidden }
+main { position:relative; isolation:isolate; width:100%; height:100vh; height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+header { position:absolute; z-index:2; top:calc(env(safe-area-inset-top,0px) + var(--top-gap)); left:max(6%,env(safe-area-inset-left)); right:max(5%,env(safe-area-inset-right)); display:flex; gap:5px; align-items:center; pointer-events:none }
+header small { margin-right:auto; font:500 13px/1.4 system-ui; letter-spacing:.09em; text-shadow:0 1px 4px #190902; color:#f0d7ae }
+button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#efe7d7; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
+header button { pointer-events:auto; padding:9px; background:transparent; display:grid; place-items:center; filter:drop-shadow(0 1px 3px #1a0905) }
+svg { width:25px; height:25px; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; fill:none }
+#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves { display:none }
+@media (hover:hover) { header button:hover { background:#fff2d615 } }
+button:active:not(#play) { transform:scale(.95) }
+:focus-visible { outline:2px solid currentColor; outline-offset:1px }
+#play { position:absolute; inset:0; width:100%; height:100%; padding:0; background:none; touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent; border-radius:0 }
+#play:active { cursor:grabbing }
+#play:focus-visible { outline-offset:-6px }
+#caption { position:absolute; pointer-events:none; inset-inline:6%; bottom:max(4%,env(safe-area-inset-bottom)); height:22%; display:grid; place-items:center; text-align:center; font-family:Georgia,'Songti TC','Noto Serif TC','Yu Mincho',serif; font-size:clamp(18px,2.5vmin,26px); line-height:1.52; color:#ffebcd; text-shadow:0 2px 8px #1b0901 }
+#invitation,output { grid-area:1/1; display:grid; place-items:center; gap:.56em; transition:opacity .36s }
+#invitation { letter-spacing:.055em }
+#invitation svg { width:6.1em; height:1em; stroke-width:1.25; color:#ecc283 }
+.star { fill:currentColor; stroke:none }
+#caption:not(.ready) #invitation,#caption:not(.result) output { opacity:0 }
+#face { font-size:1.64em; line-height:1.2; font-weight:500; color:#ffd990 }
+#caption:lang(zh),#caption:lang(ja) { letter-spacing:.12em }
+#invitation:lang(zh) { letter-spacing:.2em }
+#invitation:lang(ar) { letter-spacing:normal }
+@media(max-height:520px) {
+  #caption { font-size:16px; bottom:max(2%,env(safe-area-inset-bottom)); height:19% }
+  #invitation,output { gap:3px }
+  #face { font-size:1.35em }
+  header { left:max(4%,env(safe-area-inset-left)); right:max(4%,env(safe-area-inset-right)) }
+}
+@media(max-height:365px) { #invitation svg { display:none } output { display:flex; gap:.65em } }
+@media(prefers-reduced-motion:reduce) { #invitation,output { transition:none } }
+dialog { color:#39261a; width:min(92vw,29rem); max-height:84vh; max-height:84dvh; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; border:1px solid #c9a679; border-radius:18px; background:#fffbf2; padding:0 22px 22px; line-height:1.65 }
+dialog::backdrop { background:#160901a6 }
+form,label { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:1rem }
+form { position:sticky; top:0; background:#fffbf2; padding:14px 0 10px; border-bottom:1px solid #d9cbbb }
+select { max-width:66%; font-size:1rem }
+#close { border-radius:50%; font-size:24px; line-height:1; width:46px }
+#update { display:block; margin-top:12px }
+#instructions { font-weight:500 }
+h2 { margin:0 }
+h3 { margin-bottom:.25rem }
+p { margin-top:.25rem }
+#offline { display:block; margin-top:1rem; text-align:center }
+footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
+footer a,summary { color:#345747; cursor:pointer }
+pre { white-space:pre-wrap; overflow-wrap:anywhere }
+
+#update[hidden] { display: none }
+#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
+#update:disabled { opacity:.6 }
+#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
+#offline { overflow-wrap:anywhere }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
+#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+/* Failure notices are outside the layout and never take a gesture. */
+#notice:not(:empty) { position:absolute; z-index:3; top:calc(env(safe-area-inset-top,0px) + var(--top-gap) + 49px); left:50%; transform:translateX(-50%); width:max-content; max-width:min(88vw,30rem); padding:7px 13px; border-radius:10px; background:#21130ef2; color:#fff2d6; font-size:14px; text-align:center; overflow-wrap:anywhere; pointer-events:none }
+#audioStatus,#cacheStatus { color:#81411c; font-weight:600 }
+</style>
+</head>
+<body>
+  <main>
+    <canvas id="walnut" aria-hidden="true"></canvas>
+    <header dir="ltr">
+      <small id="version"></small>
+      <button id="sound" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="waves" d="M15.8 8.5a5 5 0 0 1 0 7M18.8 5.4a9.2 9.2 0 0 1 0 13.2"/>
+          <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+      <button id="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/>
+          <path d="M9.3 9a2.72 2.72 0 1 1 4.6 2c-1 1-1.9 1.2-1.9 2.6M12 16.6v.15"/>
+        </svg>
+      </button>
+    </header>
+    <div id="notice" role="status" aria-atomic="true"></div>
+    <button id="play" aria-describedby="instructions">
+      <canvas id="top" aria-hidden="true"></canvas>
+    </button>
+    <div id="caption">
+      <div id="invitation" aria-hidden="true">
+        <svg viewBox="0 0 140 22" dir="ltr"><path d="M3 11h49m36 0h49M9 6l-6 5 6 5m122-10 6 5-6 5"/>
+          <path class="star" d="M70 0Q71 10 80 11Q71 12 70 22Q69 12 60 11Q69 10 70 0Z"/>
+        </svg>
+        <span data-text="flick"></span>
+      </div>
+      <output aria-live="polite" aria-atomic="true"><strong id="face"></strong><span id="wish"></span></output>
+    </div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <label><span data-text="language"></span><select id="language" aria-label="Language"></select></label>
+    <p id="instructions" data-text="instructions"></p>
+    <p data-text="audioNote"></p>
+    <p id="audioStatus" role="status" hidden></p>
+    <div dir="ltr" lang="en"><strong>LuckyTop</strong> <small id="build"></small><br>
+      <small><em>3D Fortune-Telling Spinning Top</em></small>
+    </div>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "Only “Check for updates and install” updates this installation. A new version opens immediately if you are still here and haven’t spun yet. Otherwise it opens next time.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "title": "Lucky Spinning Top",
+    "flick": "Flick to spin",
+    "sound": "Sound",
+    "stop": "Slow down",
+    "instructions": "Swipe left or right, or tap to spin. Swipe again to speed up or reverse. Tap while spinning to slow down. The upper face holds your wish. Use ← → or Space on a keyboard.",
+    "audioNote": "Locking the screen or switching apps pauses the spin and sound. Silent mode can mute audio. Turn sound on to hear a sample.",
+    "faces": "Luck|Wealth|Love|Help|Health|Wisdom|Success|Peace",
+    "wishes": "May luck be on your side.|May your efforts bear fruit.|May love find you.|May a helping hand be near.|May you feel well in body and mind.|May you see things clearly.|May your hopes take shape.|May all be well with you.",
+    "soundFailed": "Sound unavailable. You can still spin. Toggle sound to retry.",
+    "cacheUnavailable": "Offline reopening is unavailable. Save the offline HTML while online.",
+    "applying": "Opening the new version…"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在按「檢查更新並安裝」時更新。還沒轉過且停留在說明頁時，會立即開啟新版。其他情況下次開啟才生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "title": "幸運陀螺",
+    "flick": "輕撥，轉個好運",
+    "sound": "音效",
+    "stop": "讓陀螺減速",
+    "instructions": "左右輕撥或點一下就能轉。順著撥會加速，反撥能減速或反轉。轉動時點一下，讓它慢慢停下。朝上的那一面就是你的祝福。鍵盤可用左右鍵或空白鍵。",
+    "audioNote": "鎖定螢幕或切換 App 時，旋轉和音效會暫停。靜音時可能聽不到聲音，開啟音效即可試聽。",
+    "faces": "大吉|財運|桃花|貴人|健康|智慧|成功|平安",
+    "wishes": "願你萬事順心。|願你的付出都有收穫。|願你遇見美好的人。|願你一路有人相助。|願你身心安康。|願你心中清明。|願你所願皆有所成。|願你一切安好。",
+    "soundFailed": "音效無法播放，仍可轉動。請關閉再開啟音效重試。",
+    "cacheUnavailable": "目前無法保證離線重開，請趁連網時下載離線版 HTML。",
+    "applying": "正在開啟新版…"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在点击“检查更新并安装”时更新。还没转过并停留在帮助页时会立即打开新版。其他情况下次打开才生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "title": "幸运陀螺",
+    "flick": "轻拨，转个好运",
+    "sound": "音效",
+    "stop": "让陀螺减速",
+    "instructions": "左右轻拨或点一下就能转。顺着拨会加速，反拨能减速或反转。转动时点一下，让它慢慢停下。朝上的那一面就是你的祝福。键盘可用方向键 ← → 或空格键。",
+    "audioNote": "锁屏或切换应用时，旋转和音效会暂停。静音时可能听不到声音，开启音效即可试听。",
+    "faces": "大吉|财运|桃花|贵人|健康|智慧|成功|平安",
+    "wishes": "愿你万事顺心。|愿你的付出都有收获。|愿你遇见美好的人。|愿你一路有人相助。|愿你身心安康。|愿你心中清明。|愿你所愿皆有所成。|愿你一切安好。",
+    "soundFailed": "音效无法播放，仍可转动。请关闭再开启音效重试。",
+    "cacheUnavailable": "目前无法保证离线重开，请联网时下载离线版 HTML。",
+    "applying": "正在打开新版…"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新します。まだ回しておらずヘルプを開いたままならすぐに新版が開き、それ以外は次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "title": "幸運のこま",
+    "flick": "ひと回しで福を招こう",
+    "sound": "効果音",
+    "stop": "回転を緩める",
+    "instructions": "左右に払うか、タップして回します。同じ向きに払うと加速し、逆向きに払うと減速や逆回転ができます。回転中にタップするとゆっくり止まります。上を向いた面があなたへの願いです。キーボードでは ← → またはスペースキーを使えます。",
+    "audioNote": "画面をロックしたりアプリを切り替えたりすると回転と音が一時停止します。消音設定では音が出ない場合があります。効果音をオンにすると試聴できます。",
+    "faces": "大吉|金運|良縁|助力|健康|知恵|成功|平安",
+    "wishes": "すべてがうまくいきますように。|努力が実りますように。|素敵な出会いがありますように。|支えてくれる人に恵まれますように。|心も体も健やかに。|心が晴れますように。|願いが叶いますように。|穏やかに過ごせますように。",
+    "soundFailed": "音が出なくても回せます。効果音を一度オフにしてからオンにしてください。",
+    "cacheUnavailable": "オフラインで再起動できない場合があります。接続中にオフライン版 HTML を保存してください。",
+    "applying": "新版を開いています…"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치판은 ‘업데이트 확인 및 설치’을 누를 때만 업데이트됩니다. 아직 팽이를 돌리지 않았고 도움말이 열려 있으면 새 버전이 바로 열립니다. 그 외에는 다음 실행 때 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "title": "행운의 팽이",
+    "flick": "살짝 밀어 행운을 돌려 보세요",
+    "sound": "효과음",
+    "stop": "회전 속도 줄이기",
+    "instructions": "좌우로 밀거나 탭하면 돌아갑니다. 같은 방향으로 밀면 빨라지고 반대 방향으로 밀면 느려지거나 거꾸로 돕니다. 돌 때 탭하면 천천히 멈춥니다. 위쪽 면의 덕담을 확인하세요. 키보드는 ← → 또는 스페이스바를 사용하세요.",
+    "audioNote": "화면을 잠그거나 앱을 바꾸면 회전과 소리가 멈춥니다. 무음 모드에서는 소리가 안 날 수 있습니다. 효과음을 켜면 미리 들을 수 있습니다.",
+    "faces": "행운|재물|인연|도움|건강|지혜|성공|평안",
+    "wishes": "모든 일이 잘 풀리기를.|노력이 결실을 맺기를.|좋은 인연을 만나기를.|기댈 사람이 곁에 있기를.|몸과 마음이 건강하기를.|마음이 맑아지기를.|바라는 일이 이루어지기를.|늘 평안하기를.",
+    "soundFailed": "소리 없이도 돌릴 수 있습니다. 효과음을 껐다 켜서 다시 시도하세요.",
+    "cacheUnavailable": "오프라인에서 다시 열리지 않을 수 있습니다. 연결된 동안 오프라인 HTML을 저장하세요.",
+    "applying": "새 버전을 여는 중…"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "La aplicación instalada solo se actualiza al pulsar «Buscar e instalar actualizaciones». Si sigues en la ayuda y aún no has girado, la nueva versión se abre de inmediato. En otro caso, se abre la próxima vez.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "title": "Peonza de la suerte",
+    "flick": "Desliza para girar",
+    "sound": "Sonido",
+    "stop": "Frenar",
+    "instructions": "Desliza a un lado o toca para girar. Repite el gesto para acelerar o invierte el sentido para frenar o cambiar de dirección. Toca en pleno giro para frenar. La cara superior muestra tu deseo. Usa ← → o la barra espaciadora.",
+    "audioNote": "Al bloquear la pantalla o cambiar de aplicación, se pausan el giro y el sonido. El modo silencio puede silenciar el audio. Activa el sonido para probarlo.",
+    "faces": "Suerte|Riqueza|Amor|Apoyo|Salud|Sabiduría|Éxito|Paz",
+    "wishes": "Que la suerte te sonría.|Que tu esfuerzo dé frutos.|Que el amor te encuentre.|Que siempre tengas apoyo.|Que goces de buena salud.|Que veas con claridad.|Que se cumplan tus sueños.|Que todo te vaya bien.",
+    "soundFailed": "Puedes girar sin sonido. Desactiva el sonido y vuelve a activarlo para reintentar.",
+    "cacheUnavailable": "Puede que necesites conexión para volver a abrir la aplicación. Guarda el HTML sin conexión ahora.",
+    "applying": "Abriendo la nueva versión…"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "O app instalado só é atualizado ao tocar em “Verificar e instalar atualizações”. Se a ajuda continuar aberta e você ainda não tiver girado, a nova versão abre na hora. Caso contrário, abre na próxima vez.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "title": "Pião da sorte",
+    "flick": "Deslize para girar",
+    "sound": "Som",
+    "stop": "Desacelerar",
+    "instructions": "Deslize para um lado ou toque para girar. Repita para acelerar ou deslize no sentido oposto para frear ou inverter o giro. Toque durante o giro para desacelerar. A face de cima mostra o seu desejo. Use ← → ou a barra de espaço.",
+    "audioNote": "Bloquear a tela ou trocar de app pausa o giro e o som. O modo silencioso pode impedir o áudio. Ligue o som para testar.",
+    "faces": "Sorte|Riqueza|Amor|Apoio|Saúde|Sabedoria|Sucesso|Paz",
+    "wishes": "Que a sorte sorria para você.|Que seu esforço dê frutos.|Que o amor encontre você.|Que nunca falte apoio.|Que você tenha saúde.|Que sua mente tenha clareza.|Que seus sonhos se realizem.|Que tudo fique bem.",
+    "soundFailed": "Você pode girar sem som. Desligue e ligue o som para tentar novamente.",
+    "cacheUnavailable": "Talvez seja preciso estar online para reabrir o app. Salve o HTML offline enquanto estiver conectado.",
+    "applying": "Abrindo a nova versão…"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Seul le bouton « Rechercher et installer les mises à jour » met à jour l’application installée. Si vous restez dans l’aide et n’avez pas encore lancé la toupie, la nouvelle version s’ouvre aussitôt. Sinon, elle s’ouvre au prochain lancement.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "title": "Toupie porte-bonheur",
+    "flick": "Glissez pour faire tourner",
+    "sound": "Son",
+    "stop": "Ralentir",
+    "instructions": "Glissez à gauche ou à droite, ou touchez la toupie. Répétez pour accélérer ou inversez le geste pour freiner ou changer de sens. Touchez la toupie en rotation pour la ralentir. Lisez le vœu sur la face du dessus. Au clavier, utilisez ← → ou la barre d’espace.",
+    "audioNote": "Verrouiller l’écran ou changer d’application suspend la rotation et le son. Le mode silencieux peut couper le son. Activez le son pour l’essayer.",
+    "faces": "Chance|Fortune|Amour|Soutien|Santé|Sagesse|Réussite|Paix",
+    "wishes": "Que la chance vous sourie.|Que vos efforts portent leurs fruits.|Que l’amour croise votre chemin.|Que le soutien ne vous manque jamais.|Que la santé vous accompagne.|Que votre esprit soit clair.|Que vos rêves se réalisent.|Que tout aille bien pour vous.",
+    "soundFailed": "La toupie fonctionne sans son. Coupez puis réactivez le son pour réessayer.",
+    "cacheUnavailable": "La réouverture hors ligne est incertaine. Enregistrez le fichier HTML hors ligne pendant que vous êtes connecté.",
+    "applying": "Ouverture de la nouvelle version…"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Nur „Updates suchen und installieren“ aktualisiert die installierte App. Ist die Hilfe noch offen und wurde noch nicht gedreht, öffnet sich die neue Version sofort. Sonst gilt sie ab dem nächsten Start.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "title": "Glückskreisel",
+    "flick": "Zum Drehen wischen",
+    "sound": "Ton",
+    "stop": "Abbremsen",
+    "instructions": "Nach links oder rechts wischen oder zum Start tippen. Erneut wischen, um zu beschleunigen, oder entgegen der Drehrichtung wischen, um zu bremsen oder umzukehren. Beim Drehen zum Bremsen tippen. Oben steht dein Wunsch. Mit der Tastatur gehen ← → und die Leertaste.",
+    "audioNote": "Beim Sperren des Bildschirms oder Wechseln der App pausieren Kreisel und Ton. Der Lautlosmodus kann den Ton unterdrücken. Zum Testen den Ton einschalten.",
+    "faces": "Glück|Wohlstand|Liebe|Hilfe|Gesundheit|Weisheit|Erfolg|Frieden",
+    "wishes": "Möge dir das Glück hold sein.|Möge deine Mühe Früchte tragen.|Möge die Liebe dich finden.|Möge dir jemand zur Seite stehen.|Bleib gesund an Körper und Geist.|Mögest du klar sehen.|Mögen deine Wünsche wahr werden.|Möge es dir gut gehen.",
+    "soundFailed": "Der Kreisel funktioniert ohne Ton. Zum erneuten Versuch den Ton aus- und einschalten.",
+    "cacheUnavailable": "Zum erneuten Öffnen ist eventuell Internet nötig. Speichere die Offline-HTML-Datei, solange du online bist.",
+    "applying": "Neue Version wird geöffnet…"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "L’app installata si aggiorna solo con «Cerca e installa aggiornamenti». La nuova versione si apre subito se la guida è ancora aperta e non hai ancora girato. Altrimenti si apre al prossimo avvio.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "title": "Trottola portafortuna",
+    "flick": "Scorri per girare",
+    "sound": "Suono",
+    "stop": "Rallenta",
+    "instructions": "Scorri a destra o sinistra oppure tocca per girare. Ripeti per accelerare o scorri in senso opposto per frenare o invertire il giro. Tocca durante il giro per rallentare. La faccia in alto mostra il tuo augurio. Usa ← → o la barra spaziatrice.",
+    "audioNote": "Il blocco dello schermo o il cambio di app sospende il giro e il suono. In modalità silenziosa il suono potrebbe non sentirsi. Attiva il suono per provarlo.",
+    "faces": "Fortuna|Ricchezza|Amore|Aiuto|Salute|Saggezza|Successo|Pace",
+    "wishes": "Che la fortuna ti sorrida.|Che i tuoi sforzi diano frutto.|Che l’amore ti trovi.|Che tu abbia sempre un sostegno.|Che tu stia bene nel corpo e nella mente.|Che tu veda con chiarezza.|Che i tuoi sogni si avverino.|Che tutto ti vada bene.",
+    "soundFailed": "Puoi girare senza audio. Disattiva e riattiva il suono per riprovare.",
+    "cacheUnavailable": "Potrebbe servire una connessione per riaprire l’app. Salva il file HTML offline mentre sei online.",
+    "applying": "Apertura della nuova versione…"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Установленное приложение обновляется только при нажатии «Проверить и установить обновления». Если справка всё ещё открыта и вы ещё не крутили волчок, новая версия откроется сразу. Иначе она откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "title": "Волчок удачи",
+    "flick": "Проведите пальцем, чтобы закрутить",
+    "sound": "Звук",
+    "stop": "Замедлить",
+    "instructions": "Проведите влево или вправо либо коснитесь волчка. Повторите жест для ускорения или проведите в обратную сторону, чтобы замедлить или изменить вращение. Касание замедляет вращение. Пожелание окажется сверху. Клавиши ← → или пробел.",
+    "audioNote": "При блокировке экрана или смене приложения вращение и звук приостанавливаются. В беззвучном режиме звук может отсутствовать. Включите звук для проверки.",
+    "faces": "Удача|Достаток|Любовь|Помощь|Здоровье|Мудрость|Успех|Покой",
+    "wishes": "Пусть удача вам улыбнётся.|Пусть ваши усилия принесут плоды.|Пусть вас найдёт любовь.|Пусть рядом будет поддержка.|Крепкого здоровья и бодрости духа.|Пусть мысли будут ясными.|Пусть мечты сбудутся.|Пусть всё будет хорошо.",
+    "soundFailed": "Можно крутить без звука. Чтобы повторить попытку, выключите и снова включите звук.",
+    "cacheUnavailable": "Для запуска может понадобиться интернет. Пока вы в сети, сохраните автономный HTML-файл.",
+    "applying": "Открывается новая версия…"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulama yalnızca “Güncellemeleri denetle ve yükle” ile güncellenir. Yardım hâlâ açıksa ve henüz döndürmediysen yeni sürüm hemen açılır. Aksi hâlde sonraki açılışta uygulanır.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "title": "Şans topacı",
+    "flick": "Döndürmek için kaydır",
+    "sound": "Ses",
+    "stop": "Yavaşlat",
+    "instructions": "Sağa veya sola kaydır ya da dokun. Hızlandırmak için tekrar kaydır. Yavaşlatmak veya yön değiştirmek için ters yöne kaydır. Dönerken dokunursan yavaşlar. Dileğin üst yüzde görünür. Klavyede ← → veya boşluk tuşunu kullan.",
+    "audioNote": "Ekranı kilitlemek veya uygulama değiştirmek dönüşü ve sesi duraklatır. Sessiz mod sesi engelleyebilir. Denemek için sesi aç.",
+    "faces": "Şans|Bereket|Aşk|Destek|Sağlık|Bilgelik|Başarı|Huzur",
+    "wishes": "Şansın açık olsun.|Emeklerin karşılık bulsun.|Aşk seni bulsun.|Yolunda hep destek bulasın.|Bedenin ve ruhun sağlıklı olsun.|Zihnin berrak olsun.|Dileklerin gerçek olsun.|Her şey gönlünce olsun.",
+    "soundFailed": "Sessiz de döndürebilirsin. Yeniden denemek için sesi kapatıp aç.",
+    "cacheUnavailable": "Yeniden açmak için internet gerekebilir. Bağlıyken çevrimdışı HTML dosyasını kaydet.",
+    "applying": "Yeni sürüm açılıyor…"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لا يتحدّث التطبيق المثبّت إلا بالضغط على «التحقق من التحديثات وتثبيتها». تفتح النسخة الجديدة فورًا إذا بقيت في المساعدة ولم تبدأ التدوير بعد. وإلا فتفتح في المرة القادمة.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "title": "بلبل الحظ",
+    "flick": "اسحب لتدير البلبل",
+    "sound": "الصوت",
+    "stop": "إبطاء الدوران",
+    "instructions": "اسحب يمينًا أو يسارًا أو انقر للتدوير. كرر السحب للتسريع أو اسحب بالعكس للإبطاء أو لتغيير الاتجاه. انقر أثناء الدوران للإبطاء. أمنيتك على الوجه العلوي. استخدم سهمي اليمين واليسار أو مفتاح المسافة.",
+    "audioNote": "يتوقف الدوران والصوت مؤقتًا عند قفل الشاشة أو تبديل التطبيق. قد يمنع الوضع الصامت سماع الصوت. فعّل الصوت لتجربته.",
+    "faces": "الحظ|الرزق|الحب|العون|الصحة|الحكمة|النجاح|السلام",
+    "wishes": "نتمنى لك حظًا سعيدًا.|ليثمر سعيك خيرًا.|ليلقاك الحب في دربك.|ليكن العون قريبًا منك.|دمت بصحة وعافية.|ليصفُ ذهنك.|لتتحقق أمنياتك.|دمت بخير وسلام.",
+    "soundFailed": "يمكنك التدوير بلا صوت. أوقف الصوت ثم فعّله لإعادة المحاولة.",
+    "cacheUnavailable": "قد تحتاج إلى الاتصال لإعادة الفتح. احفظ ملف HTML للاستخدام دون اتصال وأنت متصل.",
+    "applying": "جارٍ فتح النسخة الجديدة…"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किया गया ऐप केवल “अपडेट देखें और इंस्टॉल करें” दबाने पर अपडेट होता है। यदि सहायता खुली है और आपने अभी तक लट्टू नहीं घुमाया है तो नया संस्करण तुरंत खुलता है। अन्यथा वह अगली बार खुलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "title": "भाग्य का लट्टू",
+    "flick": "घुमाने के लिए स्वाइप करें",
+    "sound": "ध्वनि",
+    "stop": "गति घटाएँ",
+    "instructions": "बाएँ या दाएँ स्वाइप करें या टैप करें। तेज़ करने के लिए फिर से स्वाइप करें। धीमा करने या दिशा बदलने के लिए उलटा स्वाइप करें। घूमते समय टैप करने से गति घटती है। ऊपर वाले फलक पर शुभकामना देखें। कीबोर्ड पर ← → या स्पेस दबाएँ।",
+    "audioNote": "स्क्रीन लॉक करने या ऐप बदलने पर लट्टू और ध्वनि रुकते हैं। साइलेंट मोड में आवाज़ नहीं आ सकती है। जाँचने के लिए ध्वनि चालू करें।",
+    "faces": "भाग्य|धन|प्रेम|सहयोग|स्वास्थ्य|बुद्धि|सफलता|शांति",
+    "wishes": "भाग्य आपका साथ दे।|आपकी मेहनत रंग लाए।|आपको सच्चा प्यार मिले।|हर कदम पर साथ मिले।|तन और मन स्वस्थ रहें।|मन में स्पष्टता बनी रहे।|आपकी इच्छाएँ पूरी हों।|आप सदा सुखी रहें।",
+    "soundFailed": "बिना ध्वनि के भी घुमा सकते हैं। फिर से कोशिश करने के लिए ध्वनि बंद करके चालू करें।",
+    "cacheUnavailable": "दोबारा खोलने के लिए इंटरनेट की ज़रूरत हो सकती है। ऑनलाइन रहते हुए ऑफ़लाइन HTML सहेजें।",
+    "applying": "नया संस्करण खुल रहा है…"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ শুধু “আপডেট খুঁজুন ও ইনস্টল করুন” চাপলে আপডেট হয়। সহায়তা খোলা থাকলে এবং এখনও লাটিম না ঘোরালে নতুন সংস্করণ সঙ্গে সঙ্গে খুলবে। অন্যথায় পরের বার খুলবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "title": "ভাগ্যের লাটিম",
+    "flick": "ঘোরাতে সোয়াইপ করুন",
+    "sound": "শব্দ",
+    "stop": "গতি কমান",
+    "instructions": "বামে বা ডানে সোয়াইপ করুন অথবা ট্যাপ করুন। গতি বাড়াতে আবার সোয়াইপ করুন। গতি কমাতে বা দিক বদলাতে উল্টো দিকে সোয়াইপ করুন। ঘোরার সময় ট্যাপ করলে গতি কমবে। উপরের পিঠে শুভেচ্ছা দেখুন। কিবোর্ডে ← → বা স্পেস চাপুন।",
+    "audioNote": "স্ক্রিন লক করলে বা অ্যাপ বদলালে ঘূর্ণন ও শব্দ থেমে যায়। সাইলেন্ট মোডে শব্দ নাও হতে পারে। পরীক্ষা করতে শব্দ চালু করুন।",
+    "faces": "ভাগ্য|সমৃদ্ধি|ভালোবাসা|সহায়তা|স্বাস্থ্য|প্রজ্ঞা|সাফল্য|শান্তি",
+    "wishes": "ভাগ্য আপনার সহায় হোক।|পরিশ্রমের ফল পান।|ভালোবাসা খুঁজে পান।|পাশে কাউকে পান।|দেহ ও মন সুস্থ থাকুক।|চিন্তা স্বচ্ছ হোক।|আপনার স্বপ্ন পূরণ হোক।|আপনি ভালো থাকুন।",
+    "soundFailed": "শব্দ ছাড়াও ঘোরাতে পারবেন। আবার চেষ্টা করতে শব্দ বন্ধ করে চালু করুন।",
+    "cacheUnavailable": "আবার খুলতে ইন্টারনেট লাগতে পারে। অনলাইনে থাকতেই অফলাইন HTML সংরক্ষণ করুন।",
+    "applying": "নতুন সংস্করণ খুলছে…"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Aplikasi terpasang hanya diperbarui saat Anda mengetuk “Periksa dan instal pembaruan”. Jika bantuan masih terbuka dan Anda belum memutar gasing, versi baru langsung terbuka. Jika tidak, versi baru terbuka saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "title": "Gasing keberuntungan",
+    "flick": "Geser untuk memutar",
+    "sound": "Suara",
+    "stop": "Perlambat",
+    "instructions": "Geser ke kiri atau kanan, atau ketuk untuk memutar. Ulangi agar lebih cepat atau geser berlawanan untuk memperlambat atau membalik arah. Ketuk saat berputar untuk memperlambat. Lihat harapan di sisi atas. Gunakan ← → atau spasi.",
+    "audioNote": "Mengunci layar atau berganti aplikasi menjeda putaran dan suara. Mode senyap dapat mematikan suara. Aktifkan suara untuk mencobanya.",
+    "faces": "Hoki|Rezeki|Cinta|Bantuan|Sehat|Hikmah|Sukses|Damai",
+    "wishes": "Semoga keberuntungan menyertaimu.|Semoga usahamu berbuah manis.|Semoga cinta menghampirimu.|Semoga selalu ada yang membantumu.|Semoga jiwa dan ragamu sehat.|Semoga pikiranmu jernih.|Semoga impianmu terwujud.|Semoga kamu selalu baik-baik saja.",
+    "soundFailed": "Gasing tetap bisa berputar tanpa suara. Matikan lalu aktifkan suara untuk mencoba lagi.",
+    "cacheUnavailable": "Koneksi mungkin diperlukan untuk membuka kembali aplikasi. Simpan HTML luring saat masih terhubung.",
+    "applying": "Membuka versi baru…"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Ứng dụng đã cài chỉ cập nhật khi nhấn “Kiểm tra và cài đặt bản cập nhật”. Nếu bạn vẫn mở trợ giúp và chưa quay, phiên bản mới sẽ mở ngay. Nếu không, bản mới sẽ mở vào lần sau.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "title": "Con quay may mắn",
+    "flick": "Vuốt để quay",
+    "sound": "Âm thanh",
+    "stop": "Quay chậm lại",
+    "instructions": "Vuốt sang trái, phải hoặc chạm để quay. Vuốt tiếp để tăng tốc hoặc vuốt ngược để giảm tốc hay đổi chiều. Chạm khi đang quay để giảm tốc. Mặt trên hiện lời chúc của bạn. Dùng ← → hoặc phím cách.",
+    "audioNote": "Khóa màn hình hoặc chuyển ứng dụng sẽ tạm dừng cả vòng quay và âm thanh. Chế độ im lặng có thể tắt tiếng. Bật âm thanh để nghe thử.",
+    "faces": "May mắn|Tài lộc|Tình yêu|Quý nhân|Sức khỏe|Trí tuệ|Thành công|Bình an",
+    "wishes": "Chúc bạn gặp nhiều may mắn.|Mong công sức của bạn được đền đáp.|Chúc bạn gặp được người thương.|Mong bạn luôn có người giúp đỡ.|Chúc bạn luôn khỏe mạnh.|Mong tâm trí bạn luôn sáng suốt.|Chúc bạn đạt được ước mơ.|Chúc bạn luôn bình an.",
+    "soundFailed": "Bạn vẫn có thể quay khi không có âm thanh. Tắt rồi bật lại âm thanh để thử lại.",
+    "cacheUnavailable": "Có thể cần có mạng để mở lại ứng dụng. Hãy lưu HTML ngoại tuyến khi còn kết nối.",
+    "applying": "Đang mở phiên bản mới…"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "แอปที่ติดตั้งจะอัปเดตเมื่อกด “ตรวจสอบและติดตั้งการอัปเดต” เท่านั้น หากยังเปิดหน้าช่วยเหลือและยังไม่ได้หมุน เวอร์ชันใหม่จะเปิดทันที มิฉะนั้นจะเปิดในครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "title": "ลูกข่างนำโชค",
+    "flick": "ปัดเพื่อหมุน",
+    "sound": "เสียง",
+    "stop": "ลดความเร็ว",
+    "instructions": "ปัดซ้ายหรือขวาหรือแตะเพื่อหมุน ปัดซ้ำเพื่อเพิ่มความเร็ว ปัดสวนทางเพื่อชะลอหรือกลับทิศ แตะขณะหมุนเพื่อชะลอ อ่านคำอวยพรที่ด้านบน ใช้ปุ่ม ← → หรือสเปซบาร์ได้",
+    "audioNote": "เมื่อล็อกหน้าจอหรือสลับแอป การหมุนและเสียงจะหยุดชั่วคราว โหมดปิดเสียงอาจทำให้ไม่ได้ยินเสียง เปิดเสียงเพื่อฟังตัวอย่าง",
+    "faces": "โชคดี|มั่งคั่ง|ความรัก|ผู้ช่วย|สุขภาพ|ปัญญา|สำเร็จ|สงบสุข",
+    "wishes": "ขอให้โชคดีเสมอ|ขอให้ความพยายามผลิดอกออกผล|ขอให้พบความรักที่ดี|ขอให้มีคนคอยช่วยเหลือ|ขอให้สุขกายสบายใจ|ขอให้มีจิตใจแจ่มใส|ขอให้สมหวังดังใจ|ขอให้ทุกอย่างราบรื่น",
+    "soundFailed": "ยังหมุนได้โดยไม่มีเสียง ปิดแล้วเปิดเสียงเพื่อลองอีกครั้ง",
+    "cacheUnavailable": "อาจต้องใช้อินเทอร์เน็ตเพื่อเปิดอีกครั้ง บันทึก HTML ออฟไลน์ขณะยังเชื่อมต่ออยู่",
+    "applying": "กำลังเปิดเวอร์ชันใหม่…"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Angles in radians, time in seconds. Tilt is measured from vertical.
+// The eight numbered face normals are spaced around the shaft at π/4.
+class TopMotion {
+  // The octagon and the contact solver share the same dimensions.
+  static shape={tip:-117, radius:100, halfHeight:37, bevelRadius:96, bevelHeight:40};
+  // Columns of the single model-to-world rotation. Y is the shaft, +Z is face 0.
+  basis() {
+    const {sin,cos}=Math;
+    const s=sin(this.lean),c=cos(this.lean),p=sin(this.azimuth),q=cos(this.azimuth);
+    const a=sin(this.roll),b=cos(this.roll);
+    return [q*c*b+p*a,-s*b,p*c*b-q*a, q*s,c,p*s, q*c*a-p*b,-s*a,p*c*a+q*b];
+  }
+  // Support of the convex lower hull. At an edge either endpoint has the
+  // same height. All recessed ornament and the stem lie inside this hull.
+  support() {
+    const {tip,radius,halfHeight,bevelRadius,bevelHeight}=TopMotion.shape;
+    const s=Math.sin(this.lean),c=Math.cos(this.lean);
+    const radial=Math.cos(Math.PI/8-Math.abs(this.error));
+    const bevel=c*bevelHeight+s*bevelRadius*radial;
+    const rim=c*halfHeight+s*radius*radial;
+    if(-tip*c>=Math.max(bevel,rim)) return {height:-tip*c,along:tip,radial:0};
+    return bevel>rim ? {height:bevel,along:-bevelHeight,radial:bevelRadius*radial}
+                     : {height:rim,along:-halfHeight,radial:radius*radial};
+  }
+  constructor() {
+    this.mode='ready';
+    this.lean=.095;
+    this.azimuth=Math.PI-.12;
+    this.roll=this.azimuth-.15;
+    this.speed=this.nod=this.phase=this.x=this.z=this.bump=0;
+    this.hit=this.grip=0;
+    this.brake=false;
+  }
+  get moving() { return this.mode!=='ready' && this.mode!=='rest'; }
+  get face() {
+    // In the tilted frame the upward radial vector is at -π/2.
+    return (Math.round((-Math.PI/2-this.roll)/(Math.PI/4))%8+8)%8;
+  }
+  get error() {
+    const step=Math.PI/4, a=this.roll+Math.PI/2;
+    return a-step*Math.round(a/step);
+  }
+  push(impulse) {
+    const start=!this.moving;
+    if (!impulse && !start) {
+      this.brake=true;
+      return;
+    }
+    if(start) {
+      // Slight differences in the grip keep successive taps from being identical.
+      this.speed=0;
+      this.phase=Math.random()*Math.PI*2;
+      impulse=(impulse || 36)*(.983+Math.random()*.034);
+    }
+    this.brake=false;
+    // Release from a different grip on the stem, spread over the first
+    // revolutions so even identical taps can explore all eight facets.
+    this.grip=start ? (Math.random()-.5)*2*Math.PI : 0;
+    this.speed=Math.max(-64,Math.min(64,this.speed+impulse));
+    if (this.mode==='ready') this.mode='spin';
+    if (this.mode==='rest' || (this.mode==='fall' && Math.abs(this.speed)>10)) {
+      this.mode='lift';
+      this.nod=0;
+    }
+  }
+  step(dt) {
+    if(!this.moving) return;
+    const {sin,cos,abs,sign,min,max}=Math;
+    const rate=abs(this.speed), dir=sign(this.speed);
+    this.phase+=dt*(9+.18*rate);
+    this.bump*=Math.exp(-12*dt);
+    if(this.mode==='lift') {
+      const progress=min(1,dt*5.6/max(.0001,this.lean-.08));
+      this.x*=1-progress;
+      this.z*=1-progress;
+      this.lean=max(.08,this.lean-dt*5.6);
+      this.roll+=this.speed*dt*(1-this.lean/1.6);
+      if(this.lean<=.08) this.mode='spin';
+      return;
+    }
+    if(this.mode==='spin') {
+      // Sliding friction and air drag. Increasing precession as angular
+      // momentum decays, with damped nutation about the equilibrium tilt.
+      this.speed=dir*max(0,rate-dt*(this.brake?max(13,rate*4):3.1+.04*rate));
+      const target=.022+min(.56,16/(rate*rate+8))*(1+.13*sin(this.phase));
+      this.nod+=dt*(105*(target-this.lean)-11*this.nod);
+      this.lean=max(.008,this.lean+dt*this.nod);
+      const precession=dir*dt*33/(rate+1.6);
+      const release=this.grip*(1-Math.exp(-5*dt));
+      this.grip-=release;
+      this.roll+=this.speed*dt+release+precession*cos(this.lean);
+      this.azimuth+=precession;
+      // As the axis sweeps outward the tip travels in a widening circle.
+      const sweep=22*sin(this.lean);
+      this.x+=dt*6*(3*sin(this.phase*.18)-sweep*cos(this.azimuth)-this.x);
+      this.z+=dt*6*(3*cos(this.phase*.22)-sweep*sin(this.azimuth)-this.z);
+      if(rate<3.7) {
+        this.mode='fall';
+        this.nod=max(.6,this.nod);
+        this.hit=0;
+      }
+    } else {
+      // Pivot onto the rim, then rock on the octagon. Gravity takes
+      // each contacting edge toward its stable face, with energy loss.
+      const start=this.lean;
+      const contact=this.support();
+      const precession=dt*this.speed*(this.hit ? .12 : 1.35)*cos(start);
+      this.roll+=precession*cos(start);
+      this.azimuth+=precession;
+      this.nod+=dt*13*sin(start);
+      this.lean+=dt*this.nod;
+      if(!this.hit && this.support().radial>0) {
+        this.hit=1;
+        this.nod*=.56;
+        this.speed*=1.3;
+        this.bump=1;
+      }
+      if(this.lean>=Math.PI/2) {
+        this.lean=Math.PI/2;
+        if(this.nod>.28) {
+          this.bump=min(.82,this.nod*.17);
+          this.nod*=-.23;
+        } else this.nod=0;
+        this.hit=2;
+      }
+      // Before rim contact the tip can slide. Then pivot about the lowest
+      // bevel/edge during tilt, retaining tangential slip from the spin.
+      const dx=cos(this.azimuth),dz=sin(this.azimuth);
+      if(!contact.radial) {
+        const follow=1-Math.exp(-dt*14);
+        this.x+=follow*(-24*sin(this.lean)*dx-this.x);
+        this.z+=follow*(-24*sin(this.lean)*dz-this.z);
+      } else {
+        const travel=contact.along*(sin(start)-sin(this.lean))
+                    +contact.radial*(cos(start)-cos(this.lean));
+        // The spinning brass skids on polished wood. More of the pivot
+        // transfers to translation as grip increases near the flat face.
+        const grip=.06+.19*(this.lean*2/Math.PI)**2;
+        this.x+=travel*dx*grip;
+        this.z+=travel*dz*grip;
+      }
+      if(this.hit===2) {
+        this.speed+=dt*(-118*sin(this.error)-10*this.speed);
+        // On the last rocking contact the edge also carries the body sideways.
+        const rollDistance=contact.height*this.speed*dt*.17;
+        this.x-=dz*rollDistance;
+        this.z+=dx*rollDistance;
+      }
+      this.roll+=this.speed*dt;
+      if(this.hit===2 && abs(this.speed)<.022 && abs(this.error)<.0025 && this.nod===0) {
+        this.roll-=this.error;
+        this.roll%=Math.PI*2;
+        this.azimuth%=Math.PI*2;
+        this.speed=0;
+        this.mode='rest';
+      }
+    }
+  }
+}
+if(typeof module!=='undefined') module.exports=TopMotion;
+</script>
+<script>
+'use strict';
+
+// A single closed surface of revolution transitioning to a bevelled octagon.
+// Neighbouring strips share positions. Normals split at machined edges and
+// UV seams. One index buffer, one rigid transform and one depth test.
+function createTopMesh({tip,radius,halfHeight,bevelRadius,bevelHeight}) {
+  const {PI,sin,cos,hypot}=Math, count=128, perFace=count/8;
+  const vertices=[],indices=[];
+  // Height, radius, finish on the strip below, cross section, brightness.
+  const profile=[
+    [tip,0],[-115,2.1,'steel'],[-110,6,'steel'],[-108,7,'steel'],
+    [-106,10,'gold'],[-98,21],[-97,22,'gold','round',.55],[-96,23],
+    [-57,68],[-55,70,'gold','round',.57],[-54,71],[-52,73,'gold','round',.65],
+    [-48,78],[-46,80,'gold','round',.66],[-bevelHeight,87],
+    [-bevelHeight,bevelRadius,'gold','oct',.78],
+    [-halfHeight,radius,'gold','oct',1.15],[halfHeight,radius,'label','oct'],
+    [bevelHeight,bevelRadius,'gold','oct',1.16],[bevelHeight,88],
+    [45,81],[46,80,'gold','round',1.2],[46,27,'lid'],
+    [47,27,'gold','round',.54],[50,26],[51,26,'gold','round',.6],
+    [53,26],[56,24],[56,22,'gold','round',.67],[62,20],[68,17],
+    [69,17,'gold','round',.47],[71,18],[73,18,'gold','round',1.23],
+    [73.5,17.6,'gold','flutes'],[107,17.6,'gold','flutes'],
+    [108,18,'gold','round',.6],[110,18],[114,17],[116,15],
+    [116,14,'gold','round',.47]
+  ];
+  for(let i=0;i<=10;i++) {
+    const a=i*PI/20;
+    profile.push([116+13*sin(a),i===10?0:14*cos(a),'jade']);
+  }
+  function point(row,i) {
+    const [y,r,,section]=row;
+    i%=count;
+    const phi=i*2*PI/count-PI/8;
+    const distance=section==='oct'?r*cos(PI/8)/cos((i%perFace/perFace-.5)*PI/4):
+      section==='flutes' && i%4===0 ? r-1.7 : r;
+    return [sin(phi)*distance,y,cos(phi)*distance];
+  }
+  const rings=profile.map(row=>Array.from({length:count},(_,i)=>point(row,i)));
+  for(let k=1;k<profile.length;k++) {
+    const [,,finish='gold',section,brightness=1]=profile[k];
+    if(profile[k-1][0]===profile[k][0]&&profile[k-1][1]===profile[k][1]) continue;
+    const fluted=section==='flutes'||profile[k-1][3]==='flutes';
+    const oct=section==='oct'||profile[k-1][3]==='oct';
+    for(let i=0;i<count;i++) {
+      const j=(i+1)%count, face=Math.floor(i/perFace);
+      const a=rings[k-1][i],b=rings[k-1][j],c=rings[k][j],d=rings[k][i];
+      const dr=profile[k][1]-profile[k-1][1],dy=c[1]-a[1];
+      const base=vertices.length/10;
+      for(const [p,edge] of [[a,0],[b,1],[c,1],[d,0]]) {
+        const [x,y,z]=p;
+        const angle=oct ? face*PI/4 : (i+edge)*2*PI/count-PI/8;
+        let nx=sin(angle)*dy,ny=-dr,nz=cos(angle)*dy;
+        let u=0,v=0,kind=0;
+        if(finish==='jade') {
+          nx=x; ny=(y-116)*14/13; nz=z; kind=1;
+        } else if(finish==='steel') kind=2;
+        else if(finish==='label') {
+          u=(face%4)*256+2+252*((i%perFace+edge)/perFace);
+          v=Math.floor(face/4)*256+2+(y>0?0:252);
+          kind=3;
+        } else if(finish==='lid') {
+          u=256+3.16*x; v=768+3.16*z; kind=4;
+        } else if(fluted&&dy>1) {
+          nx=a[2]-b[2];nz=b[0]-a[0];ny=0;
+          kind=5;
+        }
+        const length=hypot(nx,ny,nz)||1;
+        vertices.push(x,y,z,nx/length,ny/length,nz/length,u,v,kind,brightness);
+      }
+      if(profile[k-1][1]) indices.push(base,base+1,base+2);
+      if(profile[k][1]) indices.push(base,base+2,base+3);
+    }
+  }
+  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+}
+
+// A single indexed pass. The same projected vertices also work on devices
+// where hardware acceleration is blocked or the WebGL context is lost.
+function depthPass(canvas,vertices,indices) {
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true});
+  if(!gl) return null;
+  const program=gl.createProgram();
+  function shader(type,source) {
+    const s=gl.createShader(type);
+    gl.shaderSource(s,source);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program,s);gl.deleteShader(s);
+  }
+  shader(gl.VERTEX_SHADER,`
+    attribute vec3 position, tint;
+    attribute vec2 uv;
+    varying vec2 texCoord;
+    varying vec3 color;
+    void main() {
+      gl_Position=vec4(position.xy/140.,-position.z/150.,1.);
+      texCoord=uv/1024.;
+      color=tint/255.;
+    }`);
+  shader(gl.FRAGMENT_SHADER,`
+    precision mediump float;
+    varying vec2 texCoord;
+    varying vec3 color;
+    uniform sampler2D atlas;
+    void main() {
+      gl_FragColor=vec4(color*texture2D(atlas,texCoord).rgb,1.);
+    }`);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,vertices.byteLength,gl.DYNAMIC_DRAW);
+  for(const [name,size,offset] of [['position',3,0],['tint',3,12],['uv',2,24]]) {
+    const index=gl.getAttribLocation(program,name);
+    gl.enableVertexAttribArray(index);
+    gl.vertexAttribPointer(index,size,gl.FLOAT,false,32,offset);
+  }
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  return {
+    texture(atlas) {
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    },
+    draw() {
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
+      gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+      return canvas;
+    }
+  };
+}
+
+// Software Z-buffer. Walk scanlines, interpolate depth, lighting and UVs.
+// Reuse the color and depth buffers for the entire spin.
+function softwarePass(v,indices) {
+  const surface=document.createElement('canvas'),ctx=surface.getContext('2d');
+  let tex,image,depth;
+  function draw(size) {
+    const n=Math.min(640,size);
+    if(!image||image.width!==n) {
+      surface.width=surface.height=n;
+      image=ctx.createImageData(n,n);
+      depth=new Float32Array(n*n);
+    }
+    const rgba=image.data;
+    depth.fill(-Infinity);rgba.fill(0);
+    const scale=n/280;
+    for(let t=0;t<indices.length;t+=3) {
+      const a=indices[t]*8,b=indices[t+1]*8,c=indices[t+2]*8;
+      const x0=(140+v[a])*scale,y0=(140-v[a+1])*scale;
+      const x1=(v[b]-v[a])*scale,y1=(v[a+1]-v[b+1])*scale;
+      const x2=(v[c]-v[a])*scale,y2=(v[a+1]-v[c+1])*scale;
+      const det=x1*y2-x2*y1;
+      if(det>=-1e-6) continue;
+      const lo=Math.ceil(x0+Math.min(0,x1,x2)-.5),hi=x0+Math.max(0,x1,x2)-.5;
+      const end=y0+Math.max(0,y1,y2)-.5;
+      const du=y2/det,dv=-y1/det;
+      for(let y=Math.ceil(y0+Math.min(0,y1,y2)-.5);y<=end;y++) {
+        let u=(lo+.5-x0)*du-(y+.5-y0)*x2/det;
+        let w=(lo+.5-x0)*dv+(y+.5-y0)*x1/det;
+        for(let x=lo;x<=hi;x++,u+=du,w+=dv) {
+          const f=1-u-w;
+          if(f<-.00001||u<-.00001||w<-.00001) continue;
+          const pixel=y*n+x,z=f*v[a+2]+u*v[b+2]+w*v[c+2];
+          if(depth[pixel]>=z) continue;
+          depth[pixel]=z;
+          const s=(f*v[a+6]+u*v[b+6]+w*v[c+6])|0;
+          const r=(f*v[a+7]+u*v[b+7]+w*v[c+7])|0;
+          const pos=4*pixel,uv=4*(s+1024*r);
+          for(let k=0;k<3;k++) {
+            const l=k+3;
+            rgba[pos+k]=(f*v[a+l]+u*v[b+l]+w*v[c+l])*tex[uv+k]/255;
+          }
+          rgba[pos+3]=255;
+        }
+      }
+    }
+    ctx.putImageData(image,0,0);
+    return surface;
+  }
+  return {draw,texture(atlas){tex=atlas.getContext('2d').getImageData(0,0,1024,1024).data;}};
+}
+
+// Fixed orthographic camera and studio lights in view space.
+const cameraElevation=.52, viewSin=Math.sin(cameraElevation),viewCos=Math.cos(cameraElevation);
+function makeRenderer(mesh) {
+  const {vertices:source,indices}=mesh;
+  const data=new Float32Array(source.length/10*8);
+  const surface=document.createElement('canvas');
+  let atlas,pass,size=512;
+  function setup() {
+    try {pass=depthPass(surface,data,indices);}
+    catch {pass=null;}
+    pass ||= softwarePass(data,indices);
+    if(atlas) pass.texture(atlas);
+  }
+  setup();
+  surface.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();
+    pass=softwarePass(data,indices);
+    if(atlas) pass.texture(atlas);
+  });
+  surface.addEventListener('webglcontextrestored',setup);
+  const {max}=Math;
+  function draw(state) {
+    const m=state.basis(),se=viewSin,ce=viewCos;
+    const xx=m[0],xy=m[3],xz=m[6];
+    const yx=ce*m[1]-se*m[2],yy=ce*m[4]-se*m[5],yz=ce*m[7]-se*m[8];
+    const zx=se*m[1]+ce*m[2],zy=se*m[4]+ce*m[5],zz=se*m[7]+ce*m[8];
+    const fast=Math.abs(state.speed)>16, tilt=Math.sin(state.lean);
+    for(let i=0,j=0;i<source.length;i+=10,j+=8) {
+      const x=source[i],y=source[i+1],z=source[i+2];
+      data[j]=xx*x+xy*y+xz*z;
+      data[j+1]=yx*x+yy*y+yz*z;
+      data[j+2]=zx*x+zy*y+zz*z;
+      const a=source[i+3],b=source[i+4],c=source[i+5];
+      const nx=xx*a+xy*b+xz*c,ny=yx*a+yy*b+yz*c,nz=zx*a+zy*b+zz*c;
+      const kind=source[i+8];
+      const key=max(0,-.52*nx+.68*ny+.52*nz);
+      const side=max(0,.77*nx+.35*ny+.53*nz);
+      const fill=.52+.45*key+.25*side+.14*max(0,nz);
+      let r,g,bv,u=800,v=1000;
+      if(kind===3||kind===4) {
+        u=source[i+6];v=source[i+7];
+        if(kind===3&&fast) {u=512+u*.5;v=512+v*.5;}
+        const topLight=m[1]*a+m[4]*b+m[7]*c;
+        let f=fill+.06;
+        if(kind===3) {
+          // Side illumination falls away under the lip when the top lies flat.
+          f+=tilt*(.47*topLight**5-.36);
+        } else {
+          const wave=(xx*x+xz*z+.32*(yx*x+yz*z))/Math.sqrt(x*x+z*z);
+          const band=1/(1+18*(wave*wave-.47)**2);
+          f=(.56+.46*fill)*(.78+.51*band);
+        }
+        r=g=bv=255*f;
+      } else if(kind===1) {
+        const t=max(0,-.4*nx+.48*ny+.78*nz);
+        const l=key*key,shine=320*t**120+54*t**8;
+        r=3+26*l+shine;g=35+94*l+shine;bv=25+69*l+shine;
+      } else {
+        // Two large softboxes and a thin strip reflected in polished metal.
+        const line=nx+.27*nz-.44*ny;
+        const strip=1/(1+line*line*48);
+        const edge=1/(1+(nx-.69*nz+.48*ny)**2*85);
+        const light=source[i+9]*(kind===5 && nz<.7 ? .63 : 1);
+        const bounce=y< -39 ? 1/(1+40*(ny+.29*nx+.32)**2) : 0;
+        const glow=light*(.81*fill+.42*strip+.33*edge+.52*bounce);
+        const shine=light*(strip*strip*78+edge*edge*62+bounce*bounce*68);
+        r=222*glow+shine;g=147*glow+1.15*shine;bv=61*glow+1.48*shine;
+        if(kind===2) {g=r*.88;bv=r*.74;}
+      }
+      data[j+3]=r;data[j+4]=g;data[j+5]=bv;
+      data[j+6]=u;data[j+7]=v;
+    }
+    return pass.draw(size);
+  }
+  return {
+    draw,
+    resize(n) {if(n!==size||surface.width!==n) surface.width=surface.height=size=n;},
+    texture(image) {atlas=image;pass.texture(image);}
+  };
+}
+
+function makeStudio(canvas,table) {
+  const g=canvas.getContext('2d'), wood=table.getContext('2d',{alpha:false});
+  const {PI,sin,cos,abs,max,min,sqrt,hypot,atan2,exp}=Math;
+  const {radius,halfHeight:height}=TopMotion.shape,half=radius*sin(PI/8);
+  const renderer=makeRenderer(createTopMesh(TopMotion.shape));
+  let w,h,zoom;
+  let seed=313;
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  const noise=Float32Array.from({length:65536},()=>random()-.5);
+  function sample(x,y) {
+    const a=Math.floor(x), b=Math.floor(y), u=x-a, v=y-b;
+    const i=(a+b*251)&65535;
+    return (noise[i]*(1-u)+noise[(i+1)&65535]*u)*(1-v)+
+      (noise[(i+251)&65535]*(1-u)+noise[(i+252)&65535]*u)*v;
+  }
+
+  // A cut through wavy annual growth rings, with pores and fine, long
+  // fibres. Bake only when the size changes, never during a spin.
+  function walnut() {
+    const W=table.width,H=table.height,pixels=wood.createImageData(W,H),data=pixels.data;
+    const scale=840/max(W,H);
+    for(let j=0,n=0;j<H;j++) for(let i=0;i<W;i++) {
+      const a=i/W-.5,b=j/H-.46;
+      const x=(i+j*.34)*scale, y=(j-i*.34)*scale;
+      const grain=y+28*sample(x/320,y/119)+8*sample(x/148,y/54)+1.8*sample(x/44,y/22);
+      const u=grain+.65*sample(x/19,grain*.8);
+      const ring=.5+.5*sin(.53*grain+5*sample(x/210,grain/28));
+      const pores=sample(x*.055,u*2);
+      const value=1+.28*sample(x/270,grain/68)+.23*sample(x/170,u/8)
+          +.2*sample(x/57,u*.55)+.11*pores+.08*sample(x*.85,y*1.3)
+          -.12*ring**5-.35*max(0,pores-.22);
+      const beam=b-a*.26;
+      const intensity=.33+.64*exp(-2.5*(a*a+2*b*b))+
+          .41*exp(-27*(beam+.12)**2-4*(a+.28)**2);
+      const t=value*intensity;
+      data[n++]=13+91*t;
+      data[n++]=6+45*t+10*t*t;
+      data[n++]=5+25*t+7*t*t;
+      data[n++]=255;
+    }
+    wood.putImageData(pixels,0,0);
+  }
+  function resize() {
+    w=canvas.clientWidth; h=canvas.clientHeight;
+    if(!w||!h) return;
+    const dpi=min(max(2,devicePixelRatio||1),3,2200/max(w,h));
+    canvas.width=Math.round(w*dpi);canvas.height=Math.round(h*dpi);
+    const ratio=min(devicePixelRatio||1,dpi,1450/max(w,h));
+    table.width=Math.round(w*ratio);table.height=Math.round(h*ratio);
+    zoom=min(w*.00342,h*.00218,2.55)*dpi;
+    renderer.resize(Math.round(min(1080,zoom*280)));
+    walnut();
+  }
+  function glow(x,y,rx,ry,color) {
+    g.save(); g.translate(x,y);g.scale(rx,ry);
+    const shade=g.createRadialGradient(0,0,0,0,0,1);
+    shade.addColorStop(0,color);shade.addColorStop(1,'rgba(13,4,0,0)');
+    g.fillStyle=shade;g.fillRect(-1,-1,2,2);g.restore();
+  }
+
+  function engrave(words,lang) {
+    // High-resolution recessed lettering and a brushed surface on each facet.
+    const atlas=document.createElement('canvas');
+    atlas.width=atlas.height=1024;
+    const ink=atlas.getContext('2d');
+    ink.fillStyle='#fff';ink.fillRect(0,0,1024,1024);
+    words.forEach((word,i)=>{
+      const c=document.createElement('canvas');c.width=480;c.height=464;
+      const p=c.getContext('2d');
+      p.scale(6,6);p.translate(40,38.66);
+      for(let line=0;line<560;line++) {
+        p.fillStyle=line%2?'#421b0010':'#fff4ce14';
+        p.fillRect(random()*34-57,random()*75-37,random()*69+19,random()*.24);
+      }
+      for(let k=0;k<4200;k++) {
+        p.fillStyle=k%2?'#48270d19':'#fffbe61c';
+        p.fillRect(random()*78-39,random()*74-37,.26,.27);
+      }
+      function inset(d,y,color,width) {
+        const a=half-d,b=height-d;
+        p.beginPath();p.moveTo(-a+4,-b+y);
+        p.lineTo(a-4,-b+y);p.quadraticCurveTo(a-4,-b+y+4,a,-b+y+4);
+        p.lineTo(a,b+y-4);p.quadraticCurveTo(a-4,b+y-4,a-4,b+y);
+        p.lineTo(4,b+y);p.lineTo(0,b+y-2.4);p.lineTo(-4,b+y);
+        p.lineTo(-a+4,b+y);p.quadraticCurveTo(-a+4,b+y-4,-a,b+y-4);
+        p.lineTo(-a,-b+y+4);p.quadraticCurveTo(-a+4,-b+y+4,-a+4,-b+y);
+        p.closePath();p.strokeStyle=color;p.lineWidth=width;p.stroke();
+      }
+      inset(3.6,.6,'#fff5c0cc',.8);inset(3.6,0,'#683605',.8);inset(5.1,0,'#61320b99',.38);
+      p.textAlign='center';p.textBaseline='middle';p.direction=lang==='ar'?'rtl':'ltr';
+      const vertical=/^(zh|ja|ko)/.test(lang)&&[...word].length===2;
+      function text(s,y) {
+        p.font='600 '+(vertical?24:22)+'px Georgia,"Songti TC","Noto Serif TC","Yu Mincho",serif';
+        const size=min(1,58/p.measureText(s).width);
+        p.save();p.scale(size,max(.76,size));
+        for(const [off,color] of [[.85,'#fff3bb'],[-.42,'#542800'],[0,'#251004']]) {
+          p.fillStyle=color;p.fillText(s,0,y+off);
+        }
+        p.restore();
+      }
+      if(vertical) {text(word[0],-12.5);text(word[1],13.5);}
+      else {
+        const parts=word.split(' ');
+        if(parts.length===2&&word.length>7){text(parts[0],-9);text(parts[1],11);}
+        else text(word,1);
+        for(const side of [-1,1]) {
+          p.save();p.translate(0,side*20);p.rotate(PI/4);
+          p.fillStyle='#63320a';p.fillRect(-1.45,-1.45,2.9,2.9);p.restore();
+        }
+      }
+      const smudge=document.createElement('canvas');
+      smudge.width=160;smudge.height=155;
+      const smear=smudge.getContext('2d');
+      smear.globalAlpha=.065;
+      for(let dx=-24;dx<=24;dx+=3) smear.drawImage(c,dx,0,160,155);
+      const x=256*(i%4),y=256*Math.floor(i/4);
+      const brass=ink.createLinearGradient(x,y,x+256,y+26);
+      for(const [t,color] of [[0,'#895020'],[.022,'#efc079'],[.12,'#c08335'],
+        [.44,'#f3c477'],[.87,'#d6a147'],[.98,'#ffdb8c'],[1,'#8f501f']]) brass.addColorStop(t,color);
+      ink.fillStyle=brass;ink.fillRect(x,y,256,256);
+      ink.strokeStyle='#fff3b5';ink.lineWidth=2;ink.strokeRect(x+4,y+4,248,248);
+      ink.drawImage(atlas,x,y,256,256,512+x/2,512+y/2,128,128);
+      ink.drawImage(smudge,512+x/2,512+y/2,128,128);
+      ink.drawImage(c,0,0,480,464,x,y,256,256);
+    });
+    ink.translate(256,768);ink.scale(3.16,3.16);
+    ink.fillStyle='#e9ad59';ink.fillRect(-81,-81,162,162);
+    for(const r of [79,75,72,67,34,31,28]) {
+      for(const [shift,col] of [[0,'#693811c9'],[-.9,'#fff1c4b0']]) {
+        ink.beginPath();ink.arc(0,0,r+shift,0,PI*2);ink.strokeStyle=col;ink.lineWidth=.85;ink.stroke();
+      }
+    }
+    for(let i=0;i<48;i++) {
+      ink.rotate(PI/24);
+      ink.beginPath();ink.moveTo(-.75,37);ink.lineTo(0,i%2?54:64);ink.lineTo(.75,37);ink.closePath();
+      ink.fillStyle='#7b491fba';ink.fill();ink.strokeStyle='#fff7d680';ink.lineWidth=.48;ink.stroke();
+    }
+    renderer.texture(atlas);
+  }
+  function draw(s) {
+    if(!w||!h) return;
+    const support=s.support(),floor=support.height;
+    const px=s.x,py=s.z*viewSin+(106-floor)*viewCos;
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height);
+    g.setTransform(zoom,0,0,zoom,canvas.width*.5,canvas.height*(h<520?.435:.454));
+    g.save();
+    g.translate(px,py+floor*viewCos);g.scale(1,viewSin);
+    glow(49,-6,154,103,'#130601c9');glow(25,0,121,82,'#0d030099');
+    const axis=s.basis(), tip=TopMotion.shape.tip;
+    g.globalAlpha=max(0,1-(floor+tip*axis[4])/18);
+    glow(tip*axis[3],tip*axis[5],29,16,'#130601c9');
+    glow(tip*axis[3],tip*axis[5],10,6,'#0d0300');
+    g.globalAlpha=min(1,max(0,(s.lean-.52)*3));
+    g.rotate(s.azimuth);
+    glow(4,0,105,74,'#0a0200ce');
+    glow(-height*sin(s.lean)+support.radial*cos(s.lean),0,47,51,'#0d0300cf');
+    g.restore();
+    g.drawImage(renderer.draw(s),px-140,py-140,280,280);
+  }
+  return {resize,engrave,draw};
+}
+
+if(typeof module!=='undefined') module.exports=createTopMesh;
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'LuckyTop.language';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('build').textContent=el('version').textContent=RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title='LuckyTop · '+t.title;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content=t.title;
+  const manifest=document.querySelector('link[rel="manifest"]');
+  if(manifest) manifest.setAttribute('href','./manifest'+(code==='en'?'':'-'+code)+'.webmanifest'+new URL(manifest.href).search);
+  studio.engrave(t.faces.split('|'),code);
+  present();
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language','help','close','sound']) el(id).setAttribute('aria-label',t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+const rotor=new TopMotion();
+const play=el('play'), studio=makeStudio(el('top'),el('walnut'));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let enabled=true;
+try {enabled=localStorage.getItem('LuckyTop.sound')!=='off';} catch {}
+const sound=el('sound');
+sound.setAttribute('aria-pressed',String(enabled));
+
+let noticeTimer;
+function showIssue(id,key,announce=true) {
+  const detail=el(id), notice=el('notice');
+  if(!key) {
+    detail.hidden=true;
+    delete detail.dataset.text;
+    detail.textContent='';
+    if(notice.dataset.issue===id) clearNotice();
+    return;
+  }
+  const changed=detail.dataset.text!==key;
+  detail.dataset.text=key;
+  detail.textContent=messages[document.documentElement.lang][key];
+  detail.hidden=false;
+  if(!changed||!announce||dialog.open||document.hidden) return;
+  clearNotice();
+  notice.dataset.issue=id;
+  notice.dataset.text=key;
+  notice.textContent=detail.textContent;
+  noticeTimer=setTimeout(clearNotice,5000);
+  function clearNotice() {
+    clearTimeout(noticeTimer);
+    delete notice.dataset.issue;
+    delete notice.dataset.text;
+    notice.textContent='';
+  }
+}
+
+// Quiet, generated mechanical sound. Disconnect every source when idle.
+let audio, friction, resuming;
+function audioFailure() {
+  if(enabled) showIssue('audioStatus','soundFailed');
+  stopSound();
+}
+function audioReady() {
+  if(!enabled||document.hidden) return false;
+  try {
+    audio ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='closed') throw Error('Closed');
+    if(audio.state==='running') showIssue('audioStatus',null);
+    else if(!resuming) {
+      const current=audio;
+      resuming=current.resume().then(()=>{
+        if(current.state==='running') showIssue('audioStatus',null);
+        else audioFailure();
+      },audioFailure).finally(()=>{resuming=null;});
+    }
+    return true;
+  } catch {audio=null;audioFailure();return false;}
+}
+function tapSound(strength) {
+  if(!audio || !enabled || document.hidden) return;
+  try {
+    const now=audio.currentTime;
+    for(const hz of [643,1173,2510]) {
+      const v=audio.createOscillator(),gain=audio.createGain();
+      v.frequency.value=hz;
+      gain.gain.setValueAtTime(.036*strength,now);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.135);
+      v.connect(gain).connect(audio.destination);
+      v.start();v.stop(now+.14);
+    }
+  } catch {audioFailure();}
+}
+function startSound() {
+  if(!audioReady()||friction) return;
+  try {
+    const b=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+    const samples=b.getChannelData(0);
+    for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),volume=audio.createGain();
+    filter.type='bandpass';filter.Q.value=1.8;volume.gain.value=0;
+    source.buffer=b;source.loop=true;
+    source.connect(filter).connect(volume).connect(audio.destination);
+    source.start();friction={source,filter,volume};
+  } catch {audioFailure();}
+}
+function stopSound() {
+  if(!friction) return;
+  const {volume,source}=friction;
+  friction=null;
+  try {
+    volume.gain.setTargetAtTime(0,audio.currentTime,.015);
+    source.stop(audio.currentTime+.09);
+  } catch { source.disconnect(); }
+}
+sound.onclick=()=>{
+  enabled=!enabled;sound.setAttribute('aria-pressed',String(enabled));
+  try { localStorage.setItem('LuckyTop.sound',enabled?'on':'off'); } catch {}
+  if(enabled) {
+    if(audioReady()) tapSound(.55);
+    if(rotor.moving) startSound();
+  } else {
+    stopSound();
+    showIssue('audioStatus',null);
+  }
+};
+function present() {
+  const t=messages[document.documentElement.lang],rest=rotor.mode==='rest';
+  play.setAttribute('aria-label',rotor.moving?t.stop:t.flick);
+  el('caption').className=rest?'result':rotor.mode==='ready'?'ready':'';
+  el('face').textContent=rest?t.faces.split('|')[rotor.face]:'';
+  el('wish').textContent=rest?t.wishes.split('|')[rotor.face]:'';
+  studio.draw(rotor);
+}
+let last,frame,accumulator=0;
+const step=1/180;
+function animate(now) {
+  frame=0;
+  if(document.hidden||dialog.open) return;
+  accumulator+=Math.max(0,Math.min(.05,(now-last)/1000));
+  last=now;
+  let impact=0;
+  while(accumulator>=step && rotor.moving) {
+    const before=rotor.bump;
+    rotor.step(step);
+    if(rotor.bump>before) impact=Math.max(impact,rotor.bump);
+    accumulator-=step;
+  }
+  if(impact) {
+    tapSound(impact);
+    if(impact>.95&&!reduced.matches) navigator.vibrate?.(9);
+  }
+  if(!rotor.moving) {stopSound();present();return;}
+  if(friction) {
+    try {
+      const speed=Math.abs(rotor.speed);
+      const pulse=1+Math.min(.7,rotor.lean*1.8)*Math.sin(rotor.phase*2);
+      friction.filter.frequency.setTargetAtTime(320+speed*19,audio.currentTime,.03);
+      friction.volume.gain.setTargetAtTime(.038*pulse*Math.min(1,speed/6),audio.currentTime,.025);
+    } catch {audioFailure();}
+  }
+  studio.draw(rotor);
+  frame=requestAnimationFrame(animate);
+}
+function resume() {
+  if(document.hidden||dialog.open) {
+    cancelAnimationFrame(frame);frame=0;stopSound();gesture=null;
+  } else if(rotor.moving&&!frame) {
+    last=performance.now();accumulator=0;startSound();frame=requestAnimationFrame(animate);
+  }
+}
+function spin(force) {
+  if(dialog.open || document.hidden) return;
+  rotor.push(force);
+  // The user controls the spin throughout. Always advance it on animation frames.
+  present();
+  resume();
+  if(rotor.moving) tapSound(.25);
+}
+let gesture=null;
+play.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary || e.button!==0 || gesture) return;
+  play.setPointerCapture(e.pointerId);
+  gesture={x:e.clientX,y:e.clientY,time:e.timeStamp,id:e.pointerId};
+  audioReady();
+});
+play.addEventListener('pointerup',e=>{
+  if(!gesture||gesture.id!==e.pointerId) return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,dt=e.timeStamp-gesture.time;
+  gesture=null;
+  if(Math.hypot(dx,dy)<10) {
+    if(dt<600) spin(0);
+  } else if(Math.abs(dx)>=10 && Math.abs(dx)>.65*Math.abs(dy)) {
+    spin(Math.sign(dx)*Math.min(64,10+34*Math.abs(dx)/Math.max(55,dt)));
+  }
+});
+play.addEventListener('lostpointercapture',()=>{gesture=null;});
+play.addEventListener('pointercancel',()=>{gesture=null;});
+play.addEventListener('click',e=>{if(e.detail===0 && !e.pointerType) spin(0);});
+document.addEventListener('keydown',e=>{
+  if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target===sound||e.target===el('help')) return;
+  if(['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key)) {
+    e.preventDefault();
+    spin(e.key==='ArrowLeft'?-36:e.key==='ArrowRight'?36:0);
+  }
+});
+document.addEventListener('visibilitychange',resume);
+el('help').onclick=()=>{dialog.showModal();dialog.scrollTop=0;resume();};
+dialog.addEventListener('close',()=>{play.focus({preventScroll:true});resume();});
+studio.resize();
+translate();
+let dimensions=play.clientWidth+':'+play.clientHeight;
+new ResizeObserver(()=>{
+  const next=play.clientWidth+':'+play.clientHeight;
+  if(next===dimensions) return;
+  dimensions=next;studio.resize();studio.draw(rotor);
+}).observe(play);
+</script>
+</body>
+</html>
