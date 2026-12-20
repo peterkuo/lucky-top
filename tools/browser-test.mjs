@@ -66,7 +66,7 @@ async function checkFailures() {
       };
     },failure);
     await open(page,url+'?lang=zh-TW&private=ignored#ignored');
-    assert.equal(await page.getAttribute('link[rel=canonical]','href'),'https://peterkuo.github.io/LuckyTop/?lang=zh-TW');
+    assert.equal(await page.getAttribute('link[rel=canonical]','href'),'https://peterkuo.github.io/lucky-top/?lang=zh-TW');
     const warning=failure==='unsupported'?'[data-text="cacheUnavailable"]':'#cacheStatus[data-text="cacheUnavailable"]';
     await page.waitForSelector(warning,{state:'attached'});
     await page.click('#play');
@@ -84,7 +84,7 @@ async function checkFailures() {
     }
     await page.selectOption('#language','en');
     assert.equal(await page.innerText('#audioStatus'),await page.evaluate(()=>messages.en.soundFailed));
-    assert.equal(await page.getAttribute('link[rel=canonical]','href'),'https://peterkuo.github.io/LuckyTop/');
+    assert.equal(await page.getAttribute('link[rel=canonical]','href'),'https://peterkuo.github.io/lucky-top/');
     await page.click('#close');
     await page.click('#sound');
     assert.ok(await page.isHidden('#notice'));

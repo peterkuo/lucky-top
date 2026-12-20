@@ -180,7 +180,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
 });
 
 test('canonical, alternate links and sitemap cover the same public language pages', () => {
-  const html=read('index.html'),base='https://peterkuo.github.io/LuckyTop/';
+  const html=read('index.html'),base='https://peterkuo.github.io/lucky-top/';
   assert.ok(html.includes('<link rel="canonical" href="'+base+'">'));
   const links=[...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
   const expected=[['x-default',base],...Object.keys(messages).map(code=>[code,base+'?lang='+code])];
@@ -243,7 +243,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/LuckyTop/';
+  const entry = 'https://peterkuo.github.io/lucky-top/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -268,13 +268,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/LuckyTop/');
-    assert.equal(u.searchParams.get('t'),'LuckyTop');
+    assert.equal(u.searchParams.get('p'),'/lucky-top/');
+    assert.equal(u.searchParams.get('t'),'lucky-top');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///LuckyTop/index.html','http://localhost/LuckyTop/',
-    'https://example.org/LuckyTop/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///lucky-top/index.html','http://localhost/lucky-top/',
+    'https://example.org/lucky-top/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);

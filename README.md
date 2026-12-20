@@ -1,8 +1,8 @@
-# LuckyTop
+# Lucky Spinning Top
 
 *3D Fortune-Telling Spinning Top*
 
-[Open LuckyTop](https://peterkuo.github.io/LuckyTop/) · [Web Apps directory](https://peterkuo.github.io/webApps/)
+[Open Lucky Spinning Top](https://peterkuo.github.io/lucky-top/) · [Web Apps directory](https://peterkuo.github.io/apps/)
 
 **Lucky Spinning Top** brings an eight-sided brass top to your phone, tablet or desktop. Flick across the wood or tap once. When the top settles on its side, read the wish on its upper face.
 
@@ -17,7 +17,7 @@ The simulation advances in 1/180-second steps. It models drag, wobble, rim conta
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/LuckyTop/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/lucky-top/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Updates and offline use
 
