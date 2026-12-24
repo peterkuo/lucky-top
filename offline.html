@@ -60,9 +60,15 @@ dialog::backdrop { background:#160901a6 }
 form,label { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:1rem }
 form { position:sticky; top:0; background:#fffbf2; padding:14px 0 10px; border-bottom:1px solid #d9cbbb }
 select { max-width:66%; font-size:1rem }
+#language { min-width:112px; white-space:nowrap }
+@media(max-width:600px) { #language { min-width:7.4rem } }
+.share-bar { margin:0 0 1rem }
+#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:#e7dcc7; font-weight:600 }
+#share svg { width:20px; height:20px; flex:none }
+#shareStatus:not(:empty) { display:block; margin-top:6px; font-size:.92rem; color:#345747; font-weight:500 }
 #close { border-radius:50%; font-size:24px; line-height:1; width:46px }
 #update { display:block; margin-top:12px }
-#instructions { font-weight:500 }
+dialog strong { font-weight:700 }
 h2 { margin:0 }
 h3 { margin-bottom:.25rem }
 p { margin-top:.25rem }
@@ -138,6 +144,15 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="share-bar">
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15V4m0 0-4 4m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+        </svg>
+        <span data-text="share">Share</span>
+      </button>
+      <span id="shareStatus" role="status" aria-live="polite"></span>
+    </div>
     <label><span data-text="language"></span><select id="language" aria-label="Language"></select></label>
     <p id="instructions" data-text="instructions"></p>
     <p data-text="audioNote"></p>
@@ -173,7 +188,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -211,15 +226,18 @@ const messages = {
     "flick": "Flick to spin",
     "sound": "Sound",
     "stop": "Slow down",
-    "instructions": "Swipe left or right, or tap to spin. Swipe again to speed up or reverse. Tap while spinning to slow down. The upper face holds your wish. Use ← → or Space on a keyboard.",
-    "audioNote": "Locking the screen or switching apps pauses the spin and sound. Silent mode can mute audio. Turn sound on to hear a sample.",
+    "instructions": "**Swipe left or right**, or **tap** to spin. Swipe again to speed up or reverse. **Tap while spinning** to slow down. The **upper face** holds your wish. Use **← →** or **Space** on a keyboard.",
+    "audioNote": "**Locking the screen** or **switching apps** pauses the spin and sound. **Silent mode** can mute audio. Turn sound on to hear a sample.",
     "faces": "Luck|Wealth|Love|Help|Health|Wisdom|Success|Peace",
     "wishes": "May luck be on your side.|May your efforts bear fruit.|May love find you.|May a helping hand be near.|May you feel well in body and mind.|May you see things clearly.|May your hopes take shape.|May all be well with you.",
     "soundFailed": "Sound unavailable. You can still spin. Toggle sound to retry.",
     "cacheUnavailable": "Offline reopening is unavailable. Save the offline HTML while online.",
     "applying": "Opening the new version…",
     "moreApps": "View more apps by TaiOne ↗",
-    "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)"
+    "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "shareCopied": "Copied to clipboard.",
+    "shareFailed": "Unable to share or copy."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -253,15 +271,18 @@ const messages = {
     "flick": "輕撥，轉個好運",
     "sound": "音效",
     "stop": "讓陀螺減速",
-    "instructions": "左右輕撥或點一下就能轉。順著撥會加速，反撥能減速或反轉。轉動時點一下，讓它慢慢停下。朝上的那一面就是你的祝福。鍵盤可用左右鍵或空白鍵。",
-    "audioNote": "鎖定螢幕或切換 App 時，旋轉和音效會暫停。靜音時可能聽不到聲音，開啟音效即可試聽。",
+    "instructions": "**左右輕撥**或**點一下**就能轉。順著撥會加速，反撥能減速或反轉。**轉動時點一下**，讓它慢慢停下。**朝上的那一面**就是你的祝福。鍵盤可用 **← →** 或**空白鍵**。",
+    "audioNote": "**鎖定螢幕**或**切換 App** 時，旋轉和音效會暫停。**靜音模式**時可能聽不到聲音，開啟音效即可試聽。",
     "faces": "大吉|財運|桃花|貴人|健康|智慧|成功|平安",
     "wishes": "願你萬事順心。|願你的付出都有收穫。|願你遇見美好的人。|願你一路有人相助。|願你身心安康。|願你心中清明。|願你所願皆有所成。|願你一切安好。",
     "soundFailed": "音效無法播放，仍可轉動。請關閉再開啟音效重試。",
     "cacheUnavailable": "目前無法保證離線重開，請趁連網時下載離線版 HTML。",
     "applying": "正在開啟新版…",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "share": "分享",
+    "shareCopied": "已複製到剪貼簿。",
+    "shareFailed": "無法分享或複製。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -295,15 +316,18 @@ const messages = {
     "flick": "轻拨，转个好运",
     "sound": "音效",
     "stop": "让陀螺减速",
-    "instructions": "左右轻拨或点一下就能转。顺着拨会加速，反拨能减速或反转。转动时点一下，让它慢慢停下。朝上的那一面就是你的祝福。键盘可用方向键 ← → 或空格键。",
-    "audioNote": "锁屏或切换应用时，旋转和音效会暂停。静音时可能听不到声音，开启音效即可试听。",
+    "instructions": "**左右轻拨**或**点一下**就能转。顺着拨会加速，反拨能减速或反转。**转动时点一下**，让它慢慢停下。**朝上的那一面**就是你的祝福。键盘可用 **← →** 或**空格键**。",
+    "audioNote": "**锁屏**或**切换应用**时，旋转和音效会暂停。**静音模式**时可能听不到声音，开启音效即可试听。",
     "faces": "大吉|财运|桃花|贵人|健康|智慧|成功|平安",
     "wishes": "愿你万事顺心。|愿你的付出都有收获。|愿你遇见美好的人。|愿你一路有人相助。|愿你身心安康。|愿你心中清明。|愿你所愿皆有所成。|愿你一切安好。",
     "soundFailed": "音效无法播放，仍可转动。请关闭再开启音效重试。",
     "cacheUnavailable": "目前无法保证离线重开，请联网时下载离线版 HTML。",
     "applying": "正在打开新版…",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）"
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "share": "分享",
+    "shareCopied": "已复制到剪贴板。",
+    "shareFailed": "无法分享或复制。"
   },
   "ja": {
     "name": "日本語",
@@ -337,15 +361,18 @@ const messages = {
     "flick": "ひと回しで福を招こう",
     "sound": "効果音",
     "stop": "回転を緩める",
-    "instructions": "左右に払うか、タップして回します。同じ向きに払うと加速し、逆向きに払うと減速や逆回転ができます。回転中にタップするとゆっくり止まります。上を向いた面があなたへの願いです。キーボードでは ← → またはスペースキーを使えます。",
-    "audioNote": "画面をロックしたりアプリを切り替えたりすると回転と音が一時停止します。消音設定では音が出ない場合があります。効果音をオンにすると試聴できます。",
+    "instructions": "**左右に払う**か、**タップ**して回します。同じ向きに払うと加速し、逆向きに払うと減速や逆回転ができます。**回転中にタップ**するとゆっくり止まります。**上を向いた面**があなたへの願いです。キーボードでは **← →** または**スペースキー**を使えます。",
+    "audioNote": "**画面をロック**したり**アプリを切り替えたり**すると回転と音が一時停止します。**消音設定**では音が出ない場合があります。効果音をオンにすると試聴できます。",
     "faces": "大吉|金運|良縁|助力|健康|知恵|成功|平安",
     "wishes": "すべてがうまくいきますように。|努力が実りますように。|素敵な出会いがありますように。|支えてくれる人に恵まれますように。|心も体も健やかに。|心が晴れますように。|願いが叶いますように。|穏やかに過ごせますように。",
     "soundFailed": "音が出なくても回せます。効果音を一度オフにしてからオンにしてください。",
     "cacheUnavailable": "オフラインで再起動できない場合があります。接続中にオフライン版 HTML を保存してください。",
     "applying": "新版を開いています…",
     "moreApps": "TaiOne のほかのアプリを見る ↗",
-    "moreAppsLabel": "TaiOne のほかのアプリを見る（新しいタブで開く）"
+    "moreAppsLabel": "TaiOne のほかのアプリを見る（新しいタブで開く）",
+    "share": "共有",
+    "shareCopied": "クリップボードにコピーしました。",
+    "shareFailed": "共有またはコピーできませんでした。"
   },
   "ko": {
     "name": "한국어",
@@ -379,15 +406,18 @@ const messages = {
     "flick": "살짝 밀어 행운을 돌려 보세요",
     "sound": "효과음",
     "stop": "회전 속도 줄이기",
-    "instructions": "좌우로 밀거나 탭하면 돌아갑니다. 같은 방향으로 밀면 빨라지고 반대 방향으로 밀면 느려지거나 거꾸로 돕니다. 돌 때 탭하면 천천히 멈춥니다. 위쪽 면의 덕담을 확인하세요. 키보드는 ← → 또는 스페이스바를 사용하세요.",
-    "audioNote": "화면을 잠그거나 앱을 바꾸면 회전과 소리가 멈춥니다. 무음 모드에서는 소리가 안 날 수 있습니다. 효과음을 켜면 미리 들을 수 있습니다.",
+    "instructions": "**좌우로 밀거나 탭**하면 돌아갑니다. 같은 방향으로 밀면 빨라지고 반대 방향으로 밀면 느려지거나 거꾸로 돕니다. **돌 때 탭**하면 천천히 멈춥니다. **위쪽 면**의 덕담을 확인하세요. 키보드는 **← →** 또는 **스페이스바**를 사용하세요.",
+    "audioNote": "**화면을 잠그거나 앱을 바꾸면** 회전과 소리가 멈춥니다. **무음 모드**에서는 소리가 안 날 수 있습니다. 효과음을 켜면 미리 들을 수 있습니다.",
     "faces": "행운|재물|인연|도움|건강|지혜|성공|평안",
     "wishes": "모든 일이 잘 풀리기를.|노력이 결실을 맺기를.|좋은 인연을 만나기를.|기댈 사람이 곁에 있기를.|몸과 마음이 건강하기를.|마음이 맑아지기를.|바라는 일이 이루어지기를.|늘 평안하기를.",
     "soundFailed": "소리 없이도 돌릴 수 있습니다. 효과음을 껐다 켜서 다시 시도하세요.",
     "cacheUnavailable": "오프라인에서 다시 열리지 않을 수 있습니다. 연결된 동안 오프라인 HTML을 저장하세요.",
     "applying": "새 버전을 여는 중…",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열림)"
+    "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
+    "share": "공유",
+    "shareCopied": "클립보드에 복사했습니다.",
+    "shareFailed": "공유하거나 복사할 수 없습니다."
   },
   "es": {
     "name": "Español",
@@ -421,15 +451,18 @@ const messages = {
     "flick": "Desliza para girar",
     "sound": "Sonido",
     "stop": "Frenar",
-    "instructions": "Desliza a un lado o toca para girar. Repite el gesto para acelerar o invierte el sentido para frenar o cambiar de dirección. Toca en pleno giro para frenar. La cara superior muestra tu deseo. Usa ← → o la barra espaciadora.",
-    "audioNote": "Al bloquear la pantalla o cambiar de aplicación, se pausan el giro y el sonido. El modo silencio puede silenciar el audio. Activa el sonido para probarlo.",
+    "instructions": "**Desliza a un lado** o **toca** para girar. Repite el gesto para acelerar o invierte el sentido para frenar o cambiar de dirección. **Toca en pleno giro** para frenar. La **cara superior** muestra tu deseo. Usa **← →** o la **barra espaciadora**.",
+    "audioNote": "Al **bloquear la pantalla** o **cambiar de aplicación**, se pausan el giro y el sonido. El **modo silencio** puede silenciar el audio. Activa el sonido para probarlo.",
     "faces": "Suerte|Riqueza|Amor|Apoyo|Salud|Sabiduría|Éxito|Paz",
     "wishes": "Que la suerte te sonría.|Que tu esfuerzo dé frutos.|Que el amor te encuentre.|Que siempre tengas apoyo.|Que goces de buena salud.|Que veas con claridad.|Que se cumplan tus sueños.|Que todo te vaya bien.",
     "soundFailed": "Puedes girar sin sonido. Desactiva el sonido y vuelve a activarlo para reintentar.",
     "cacheUnavailable": "Puede que necesites conexión para volver a abrir la aplicación. Guarda el HTML sin conexión ahora.",
     "applying": "Abriendo la nueva versión…",
     "moreApps": "Ver más aplicaciones de TaiOne ↗",
-    "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"
+    "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)",
+    "share": "Compartir",
+    "shareCopied": "Copiado al portapapeles.",
+    "shareFailed": "No se pudo compartir ni copiar."
   },
   "pt": {
     "name": "Português",
@@ -463,15 +496,18 @@ const messages = {
     "flick": "Deslize para girar",
     "sound": "Som",
     "stop": "Desacelerar",
-    "instructions": "Deslize para um lado ou toque para girar. Repita para acelerar ou deslize no sentido oposto para frear ou inverter o giro. Toque durante o giro para desacelerar. A face de cima mostra o seu desejo. Use ← → ou a barra de espaço.",
-    "audioNote": "Bloquear a tela ou trocar de app pausa o giro e o som. O modo silencioso pode impedir o áudio. Ligue o som para testar.",
+    "instructions": "**Deslize para um lado** ou **toque** para girar. Repita para acelerar ou deslize no sentido oposto para frear ou inverter o giro. **Toque durante o giro** para desacelerar. A **face de cima** mostra o seu desejo. Use **← →** ou a **barra de espaço**.",
+    "audioNote": "**Bloquear a tela** ou **trocar de app** pausa o giro e o som. O **modo silencioso** pode impedir o áudio. Ligue o som para testar.",
     "faces": "Sorte|Riqueza|Amor|Apoio|Saúde|Sabedoria|Sucesso|Paz",
     "wishes": "Que a sorte sorria para você.|Que seu esforço dê frutos.|Que o amor encontre você.|Que nunca falte apoio.|Que você tenha saúde.|Que sua mente tenha clareza.|Que seus sonhos se realizem.|Que tudo fique bem.",
     "soundFailed": "Você pode girar sem som. Desligue e ligue o som para tentar novamente.",
     "cacheUnavailable": "Talvez seja preciso estar online para reabrir o app. Salve o HTML offline enquanto estiver conectado.",
     "applying": "Abrindo a nova versão…",
     "moreApps": "Ver mais aplicativos de TaiOne ↗",
-    "moreAppsLabel": "Ver mais aplicativos de TaiOne (abre em uma nova aba)"
+    "moreAppsLabel": "Ver mais aplicativos de TaiOne (abre em uma nova aba)",
+    "share": "Compartilhar",
+    "shareCopied": "Copiado para a área de transferência.",
+    "shareFailed": "Não foi possível compartilhar ou copiar."
   },
   "fr": {
     "name": "Français",
@@ -505,15 +541,18 @@ const messages = {
     "flick": "Glissez pour faire tourner",
     "sound": "Son",
     "stop": "Ralentir",
-    "instructions": "Glissez à gauche ou à droite, ou touchez la toupie. Répétez pour accélérer ou inversez le geste pour freiner ou changer de sens. Touchez la toupie en rotation pour la ralentir. Lisez le vœu sur la face du dessus. Au clavier, utilisez ← → ou la barre d’espace.",
-    "audioNote": "Verrouiller l’écran ou changer d’application suspend la rotation et le son. Le mode silencieux peut couper le son. Activez le son pour l’essayer.",
+    "instructions": "**Glissez à gauche ou à droite**, ou **touchez** la toupie. Répétez pour accélérer ou inversez le geste pour freiner ou changer de sens. **Touchez en rotation** pour la ralentir. Lisez le vœu sur la **face du dessus**. Au clavier, utilisez **← →** ou la **barre d’espace**.",
+    "audioNote": "**Verrouiller l’écran** ou **changer d’application** suspend la rotation et le son. Le **mode silencieux** peut couper le son. Activez le son pour l’essayer.",
     "faces": "Chance|Fortune|Amour|Soutien|Santé|Sagesse|Réussite|Paix",
     "wishes": "Que la chance vous sourie.|Que vos efforts portent leurs fruits.|Que l’amour croise votre chemin.|Que le soutien ne vous manque jamais.|Que la santé vous accompagne.|Que votre esprit soit clair.|Que vos rêves se réalisent.|Que tout aille bien pour vous.",
     "soundFailed": "La toupie fonctionne sans son. Coupez puis réactivez le son pour réessayer.",
     "cacheUnavailable": "La réouverture hors ligne est incertaine. Enregistrez le fichier HTML hors ligne pendant que vous êtes connecté.",
     "applying": "Ouverture de la nouvelle version…",
     "moreApps": "Voir d’autres applications de TaiOne ↗",
-    "moreAppsLabel": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
+    "moreAppsLabel": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)",
+    "share": "Partager",
+    "shareCopied": "Copié dans le presse-papiers.",
+    "shareFailed": "Impossible de partager ou de copier."
   },
   "de": {
     "name": "Deutsch",
@@ -547,15 +586,18 @@ const messages = {
     "flick": "Zum Drehen wischen",
     "sound": "Ton",
     "stop": "Abbremsen",
-    "instructions": "Nach links oder rechts wischen oder zum Start tippen. Erneut wischen, um zu beschleunigen, oder entgegen der Drehrichtung wischen, um zu bremsen oder umzukehren. Beim Drehen zum Bremsen tippen. Oben steht dein Wunsch. Mit der Tastatur gehen ← → und die Leertaste.",
-    "audioNote": "Beim Sperren des Bildschirms oder Wechseln der App pausieren Kreisel und Ton. Der Lautlosmodus kann den Ton unterdrücken. Zum Testen den Ton einschalten.",
+    "instructions": "**Nach links oder rechts wischen** oder **tippen**. Erneut wischen, um zu beschleunigen, oder entgegen der Drehrichtung wischen, um zu bremsen oder umzukehren. **Beim Drehen tippen** zum Bremsen. **Oben** steht dein Wunsch. Mit der Tastatur gehen **← →** und die **Leertaste**.",
+    "audioNote": "Beim **Sperren des Bildschirms** oder **Wechseln der App** pausieren Kreisel und Ton. Der **Lautlosmodus** kann den Ton unterdrücken. Zum Testen den Ton einschalten.",
     "faces": "Glück|Wohlstand|Liebe|Hilfe|Gesundheit|Weisheit|Erfolg|Frieden",
     "wishes": "Möge dir das Glück hold sein.|Möge deine Mühe Früchte tragen.|Möge die Liebe dich finden.|Möge dir jemand zur Seite stehen.|Bleib gesund an Körper und Geist.|Mögest du klar sehen.|Mögen deine Wünsche wahr werden.|Möge es dir gut gehen.",
     "soundFailed": "Der Kreisel funktioniert ohne Ton. Zum erneuten Versuch den Ton aus- und einschalten.",
     "cacheUnavailable": "Zum erneuten Öffnen ist eventuell Internet nötig. Speichere die Offline-HTML-Datei, solange du online bist.",
     "applying": "Neue Version wird geöffnet…",
     "moreApps": "Weitere Apps von TaiOne ansehen ↗",
-    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)"
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)",
+    "share": "Teilen",
+    "shareCopied": "In die Zwischenablage kopiert.",
+    "shareFailed": "Teilen oder Kopieren nicht möglich."
   },
   "it": {
     "name": "Italiano",
@@ -589,15 +631,18 @@ const messages = {
     "flick": "Scorri per girare",
     "sound": "Suono",
     "stop": "Rallenta",
-    "instructions": "Scorri a destra o sinistra oppure tocca per girare. Ripeti per accelerare o scorri in senso opposto per frenare o invertire il giro. Tocca durante il giro per rallentare. La faccia in alto mostra il tuo augurio. Usa ← → o la barra spaziatrice.",
-    "audioNote": "Il blocco dello schermo o il cambio di app sospende il giro e il suono. In modalità silenziosa il suono potrebbe non sentirsi. Attiva il suono per provarlo.",
+    "instructions": "**Scorri a destra o sinistra** oppure **tocca** per girare. Ripeti per accelerare o scorri in senso opposto per frenare o invertire il giro. **Tocca durante il giro** per rallentare. La **faccia in alto** mostra il tuo augurio. Usa **← →** o la **barra spaziatrice**.",
+    "audioNote": "Il **blocco dello schermo** o il **cambio di app** sospende il giro e il suono. In **modalità silenziosa** il suono potrebbe non sentirsi. Attiva il suono per provarlo.",
     "faces": "Fortuna|Ricchezza|Amore|Aiuto|Salute|Saggezza|Successo|Pace",
     "wishes": "Che la fortuna ti sorrida.|Che i tuoi sforzi diano frutto.|Che l’amore ti trovi.|Che tu abbia sempre un sostegno.|Che tu stia bene nel corpo e nella mente.|Che tu veda con chiarezza.|Che i tuoi sogni si avverino.|Che tutto ti vada bene.",
     "soundFailed": "Puoi girare senza audio. Disattiva e riattiva il suono per riprovare.",
     "cacheUnavailable": "Potrebbe servire una connessione per riaprire l’app. Salva il file HTML offline mentre sei online.",
     "applying": "Apertura della nuova versione…",
     "moreApps": "Scopri altre app di TaiOne ↗",
-    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)",
+    "share": "Condividi",
+    "shareCopied": "Copiato negli appunti.",
+    "shareFailed": "Impossibile condividere o copiare."
   },
   "ru": {
     "name": "Русский",
@@ -631,15 +676,18 @@ const messages = {
     "flick": "Проведите пальцем, чтобы закрутить",
     "sound": "Звук",
     "stop": "Замедлить",
-    "instructions": "Проведите влево или вправо либо коснитесь волчка. Повторите жест для ускорения или проведите в обратную сторону, чтобы замедлить или изменить вращение. Касание замедляет вращение. Пожелание окажется сверху. Клавиши ← → или пробел.",
-    "audioNote": "При блокировке экрана или смене приложения вращение и звук приостанавливаются. В беззвучном режиме звук может отсутствовать. Включите звук для проверки.",
+    "instructions": "**Проведите влево или вправо** либо **коснитесь** волчка. Повторите жест для ускорения или проведите в обратную сторону, чтобы замедлить или изменить вращение. **Касание во время вращения** замедляет его. Пожелание окажется **сверху**. Клавиши **← →** или **пробел**.",
+    "audioNote": "При **блокировке экрана** или **смене приложения** вращение и звук приостанавливаются. В **беззвучном режиме** звук может отсутствовать. Включите звук для проверки.",
     "faces": "Удача|Достаток|Любовь|Помощь|Здоровье|Мудрость|Успех|Покой",
     "wishes": "Пусть удача вам улыбнётся.|Пусть ваши усилия принесут плоды.|Пусть вас найдёт любовь.|Пусть рядом будет поддержка.|Крепкого здоровья и бодрости духа.|Пусть мысли будут ясными.|Пусть мечты сбудутся.|Пусть всё будет хорошо.",
     "soundFailed": "Можно крутить без звука. Чтобы повторить попытку, выключите и снова включите звук.",
     "cacheUnavailable": "Для запуска может понадобиться интернет. Пока вы в сети, сохраните автономный HTML-файл.",
     "applying": "Открывается новая версия…",
     "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "share": "Поделиться",
+    "shareCopied": "Скопировано в буфер обмена.",
+    "shareFailed": "Не удалось поделиться или скопировать."
   },
   "tr": {
     "name": "Türkçe",
@@ -673,15 +721,18 @@ const messages = {
     "flick": "Döndürmek için kaydır",
     "sound": "Ses",
     "stop": "Yavaşlat",
-    "instructions": "Sağa veya sola kaydır ya da dokun. Hızlandırmak için tekrar kaydır. Yavaşlatmak veya yön değiştirmek için ters yöne kaydır. Dönerken dokunursan yavaşlar. Dileğin üst yüzde görünür. Klavyede ← → veya boşluk tuşunu kullan.",
-    "audioNote": "Ekranı kilitlemek veya uygulama değiştirmek dönüşü ve sesi duraklatır. Sessiz mod sesi engelleyebilir. Denemek için sesi aç.",
+    "instructions": "**Sağa veya sola kaydır** ya da **dokun**. Hızlandırmak için tekrar kaydır. Yavaşlatmak veya yön değiştirmek için ters yöne kaydır. **Dönerken dokunursan** yavaşlar. Dileğin **üst yüzde** görünür. Klavyede **← →** veya **boşluk tuşunu** kullan.",
+    "audioNote": "**Ekranı kilitlemek** veya **uygulama değiştirmek** dönüşü ve sesi duraklatır. **Sessiz mod** sesi engelleyebilir. Denemek için sesi aç.",
     "faces": "Şans|Bereket|Aşk|Destek|Sağlık|Bilgelik|Başarı|Huzur",
     "wishes": "Şansın açık olsun.|Emeklerin karşılık bulsun.|Aşk seni bulsun.|Yolunda hep destek bulasın.|Bedenin ve ruhun sağlıklı olsun.|Zihnin berrak olsun.|Dileklerin gerçek olsun.|Her şey gönlünce olsun.",
     "soundFailed": "Sessiz de döndürebilirsin. Yeniden denemek için sesi kapatıp aç.",
     "cacheUnavailable": "Yeniden açmak için internet gerekebilir. Bağlıyken çevrimdışı HTML dosyasını kaydet.",
     "applying": "Yeni sürüm açılıyor…",
     "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
-    "moreAppsLabel": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
+    "moreAppsLabel": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)",
+    "share": "Paylaş",
+    "shareCopied": "Panoya kopyalandı.",
+    "shareFailed": "Paylaşılamadı veya kopyalanamadı."
   },
   "ar": {
     "name": "العربية",
@@ -715,15 +766,18 @@ const messages = {
     "flick": "اسحب لتدير البلبل",
     "sound": "الصوت",
     "stop": "إبطاء الدوران",
-    "instructions": "اسحب يمينًا أو يسارًا أو انقر للتدوير. كرر السحب للتسريع أو اسحب بالعكس للإبطاء أو لتغيير الاتجاه. انقر أثناء الدوران للإبطاء. أمنيتك على الوجه العلوي. استخدم سهمي اليمين واليسار أو مفتاح المسافة.",
-    "audioNote": "يتوقف الدوران والصوت مؤقتًا عند قفل الشاشة أو تبديل التطبيق. قد يمنع الوضع الصامت سماع الصوت. فعّل الصوت لتجربته.",
+    "instructions": "**اسحب يمينًا أو يسارًا** أو **انقر** للتدوير. كرر السحب للتسريع أو اسحب بالعكس للإبطاء أو لتغيير الاتجاه. **انقر أثناء الدوران** للإبطاء. أمنيتك على **الوجه العلوي**. استخدم **← →** أو **مفتاح المسافة**.",
+    "audioNote": "يتوقف الدوران والصوت مؤقتًا عند **قفل الشاشة** أو **تبديل التطبيق**. قد يمنع **الوضع الصامت** سماع الصوت. فعّل الصوت لتجربته.",
     "faces": "الحظ|الرزق|الحب|العون|الصحة|الحكمة|النجاح|السلام",
     "wishes": "نتمنى لك حظًا سعيدًا.|ليثمر سعيك خيرًا.|ليلقاك الحب في دربك.|ليكن العون قريبًا منك.|دمت بصحة وعافية.|ليصفُ ذهنك.|لتتحقق أمنياتك.|دمت بخير وسلام.",
     "soundFailed": "يمكنك التدوير بلا صوت. أوقف الصوت ثم فعّله لإعادة المحاولة.",
     "cacheUnavailable": "قد تحتاج إلى الاتصال لإعادة الفتح. احفظ ملف HTML للاستخدام دون اتصال وأنت متصل.",
     "applying": "جارٍ فتح النسخة الجديدة…",
     "moreApps": "عرض تطبيقات أخرى من TaiOne ↗",
-    "moreAppsLabel": "عرض تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)"
+    "moreAppsLabel": "عرض تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
+    "share": "مشاركة",
+    "shareCopied": "تم النسخ إلى الحافظة.",
+    "shareFailed": "تعذّرت المشاركة أو النسخ."
   },
   "hi": {
     "name": "हिन्दी",
@@ -757,15 +811,18 @@ const messages = {
     "flick": "घुमाने के लिए स्वाइप करें",
     "sound": "ध्वनि",
     "stop": "गति घटाएँ",
-    "instructions": "बाएँ या दाएँ स्वाइप करें या टैप करें। तेज़ करने के लिए फिर से स्वाइप करें। धीमा करने या दिशा बदलने के लिए उलटा स्वाइप करें। घूमते समय टैप करने से गति घटती है। ऊपर वाले फलक पर शुभकामना देखें। कीबोर्ड पर ← → या स्पेस दबाएँ।",
-    "audioNote": "स्क्रीन लॉक करने या ऐप बदलने पर लट्टू और ध्वनि रुकते हैं। साइलेंट मोड में आवाज़ नहीं आ सकती है। जाँचने के लिए ध्वनि चालू करें।",
+    "instructions": "**बाएँ या दाएँ स्वाइप करें** या **टैप करें**। तेज़ करने के लिए फिर से स्वाइप करें। धीमा करने या दिशा बदलने के लिए उलटा स्वाइप करें। **घूमते समय टैप** करने से गति घटती है। **ऊपर वाले फलक** पर शुभकामना देखें। कीबोर्ड पर **← →** या **स्पेस** दबाएँ।",
+    "audioNote": "**स्क्रीन लॉक करने** या **ऐप बदलने** पर लट्टू और ध्वनि रुकते हैं। **साइलेंट मोड** में आवाज़ नहीं आ सकती है। जाँचने के लिए ध्वनि चालू करें।",
     "faces": "भाग्य|धन|प्रेम|सहयोग|स्वास्थ्य|बुद्धि|सफलता|शांति",
     "wishes": "भाग्य आपका साथ दे।|आपकी मेहनत रंग लाए।|आपको सच्चा प्यार मिले।|हर कदम पर साथ मिले।|तन और मन स्वस्थ रहें।|मन में स्पष्टता बनी रहे।|आपकी इच्छाएँ पूरी हों।|आप सदा सुखी रहें।",
     "soundFailed": "बिना ध्वनि के भी घुमा सकते हैं। फिर से कोशिश करने के लिए ध्वनि बंद करके चालू करें।",
     "cacheUnavailable": "दोबारा खोलने के लिए इंटरनेट की ज़रूरत हो सकती है। ऑनलाइन रहते हुए ऑफ़लाइन HTML सहेजें।",
     "applying": "नया संस्करण खुल रहा है…",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
-    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
+    "share": "साझा करें",
+    "shareCopied": "क्लिपबोर्ड पर कॉपी हो गया।",
+    "shareFailed": "साझा या कॉपी नहीं हो सका।"
   },
   "bn": {
     "name": "বাংলা",
@@ -799,15 +856,18 @@ const messages = {
     "flick": "ঘোরাতে সোয়াইপ করুন",
     "sound": "শব্দ",
     "stop": "গতি কমান",
-    "instructions": "বামে বা ডানে সোয়াইপ করুন অথবা ট্যাপ করুন। গতি বাড়াতে আবার সোয়াইপ করুন। গতি কমাতে বা দিক বদলাতে উল্টো দিকে সোয়াইপ করুন। ঘোরার সময় ট্যাপ করলে গতি কমবে। উপরের পিঠে শুভেচ্ছা দেখুন। কিবোর্ডে ← → বা স্পেস চাপুন।",
-    "audioNote": "স্ক্রিন লক করলে বা অ্যাপ বদলালে ঘূর্ণন ও শব্দ থেমে যায়। সাইলেন্ট মোডে শব্দ নাও হতে পারে। পরীক্ষা করতে শব্দ চালু করুন।",
+    "instructions": "**বামে বা ডানে সোয়াইপ করুন** অথবা **ট্যাপ করুন**। গতি বাড়াতে আবার সোয়াইপ করুন। গতি কমাতে বা দিক বদলাতে উল্টো দিকে সোয়াইপ করুন। **ঘোরার সময় ট্যাপ** করলে গতি কমবে। **উপরের পিঠে** শুভেচ্ছা দেখুন। কিবোর্ডে **← →** বা **স্পেস** চাপুন।",
+    "audioNote": "**স্ক্রিন লক করলে** বা **অ্যাপ বদলালে** ঘূর্ণন ও শব্দ থেমে যায়। **সাইলেন্ট মোডে** শব্দ নাও হতে পারে। পরীক্ষা করতে শব্দ চালু করুন।",
     "faces": "ভাগ্য|সমৃদ্ধি|ভালোবাসা|সহায়তা|স্বাস্থ্য|প্রজ্ঞা|সাফল্য|শান্তি",
     "wishes": "ভাগ্য আপনার সহায় হোক।|পরিশ্রমের ফল পান।|ভালোবাসা খুঁজে পান।|পাশে কাউকে পান।|দেহ ও মন সুস্থ থাকুক।|চিন্তা স্বচ্ছ হোক।|আপনার স্বপ্ন পূরণ হোক।|আপনি ভালো থাকুন।",
     "soundFailed": "শব্দ ছাড়াও ঘোরাতে পারবেন। আবার চেষ্টা করতে শব্দ বন্ধ করে চালু করুন।",
     "cacheUnavailable": "আবার খুলতে ইন্টারনেট লাগতে পারে। অনলাইনে থাকতেই অফলাইন HTML সংরক্ষণ করুন।",
     "applying": "নতুন সংস্করণ খুলছে…",
     "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
-    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+    "share": "শেয়ার করুন",
+    "shareCopied": "ক্লিপবোর্ডে কপি হয়েছে।",
+    "shareFailed": "শেয়ার বা কপি করা যায়নি।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -841,15 +901,18 @@ const messages = {
     "flick": "Geser untuk memutar",
     "sound": "Suara",
     "stop": "Perlambat",
-    "instructions": "Geser ke kiri atau kanan, atau ketuk untuk memutar. Ulangi agar lebih cepat atau geser berlawanan untuk memperlambat atau membalik arah. Ketuk saat berputar untuk memperlambat. Lihat harapan di sisi atas. Gunakan ← → atau spasi.",
-    "audioNote": "Mengunci layar atau berganti aplikasi menjeda putaran dan suara. Mode senyap dapat mematikan suara. Aktifkan suara untuk mencobanya.",
+    "instructions": "**Geser ke kiri atau kanan**, atau **ketuk** untuk memutar. Ulangi agar lebih cepat atau geser berlawanan untuk memperlambat atau membalik arah. **Ketuk saat berputar** untuk memperlambat. Lihat harapan di **sisi atas**. Gunakan **← →** atau **spasi**.",
+    "audioNote": "**Mengunci layar** atau **berganti aplikasi** menjeda putaran dan suara. **Mode senyap** dapat mematikan suara. Aktifkan suara untuk mencobanya.",
     "faces": "Hoki|Rezeki|Cinta|Bantuan|Sehat|Hikmah|Sukses|Damai",
     "wishes": "Semoga keberuntungan menyertaimu.|Semoga usahamu berbuah manis.|Semoga cinta menghampirimu.|Semoga selalu ada yang membantumu.|Semoga jiwa dan ragamu sehat.|Semoga pikiranmu jernih.|Semoga impianmu terwujud.|Semoga kamu selalu baik-baik saja.",
     "soundFailed": "Gasing tetap bisa berputar tanpa suara. Matikan lalu aktifkan suara untuk mencoba lagi.",
     "cacheUnavailable": "Koneksi mungkin diperlukan untuk membuka kembali aplikasi. Simpan HTML luring saat masih terhubung.",
     "applying": "Membuka versi baru…",
     "moreApps": "Lihat aplikasi lain dari TaiOne ↗",
-    "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (buka di tab baru)"
+    "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (buka di tab baru)",
+    "share": "Bagikan",
+    "shareCopied": "Disalin ke papan klip.",
+    "shareFailed": "Tidak dapat membagikan atau menyalin."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -883,15 +946,18 @@ const messages = {
     "flick": "Vuốt để quay",
     "sound": "Âm thanh",
     "stop": "Quay chậm lại",
-    "instructions": "Vuốt sang trái, phải hoặc chạm để quay. Vuốt tiếp để tăng tốc hoặc vuốt ngược để giảm tốc hay đổi chiều. Chạm khi đang quay để giảm tốc. Mặt trên hiện lời chúc của bạn. Dùng ← → hoặc phím cách.",
-    "audioNote": "Khóa màn hình hoặc chuyển ứng dụng sẽ tạm dừng cả vòng quay và âm thanh. Chế độ im lặng có thể tắt tiếng. Bật âm thanh để nghe thử.",
+    "instructions": "**Vuốt sang trái, phải** hoặc **chạm** để quay. Vuốt tiếp để tăng tốc hoặc vuốt ngược để giảm tốc hay đổi chiều. **Chạm khi đang quay** để giảm tốc. **Mặt trên** hiện lời chúc của bạn. Dùng **← →** hoặc **phím cách**.",
+    "audioNote": "**Khóa màn hình** hoặc **chuyển ứng dụng** sẽ tạm dừng cả vòng quay và âm thanh. **Chế độ im lặng** có thể tắt tiếng. Bật âm thanh để nghe thử.",
     "faces": "May mắn|Tài lộc|Tình yêu|Quý nhân|Sức khỏe|Trí tuệ|Thành công|Bình an",
     "wishes": "Chúc bạn gặp nhiều may mắn.|Mong công sức của bạn được đền đáp.|Chúc bạn gặp được người thương.|Mong bạn luôn có người giúp đỡ.|Chúc bạn luôn khỏe mạnh.|Mong tâm trí bạn luôn sáng suốt.|Chúc bạn đạt được ước mơ.|Chúc bạn luôn bình an.",
     "soundFailed": "Bạn vẫn có thể quay khi không có âm thanh. Tắt rồi bật lại âm thanh để thử lại.",
     "cacheUnavailable": "Có thể cần có mạng để mở lại ứng dụng. Hãy lưu HTML ngoại tuyến khi còn kết nối.",
     "applying": "Đang mở phiên bản mới…",
     "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
-    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)"
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)",
+    "share": "Chia sẻ",
+    "shareCopied": "Đã sao chép vào bộ nhớ tạm.",
+    "shareFailed": "Không thể chia sẻ hoặc sao chép."
   },
   "th": {
     "name": "ไทย",
@@ -925,15 +991,18 @@ const messages = {
     "flick": "ปัดเพื่อหมุน",
     "sound": "เสียง",
     "stop": "ลดความเร็ว",
-    "instructions": "ปัดซ้ายหรือขวาหรือแตะเพื่อหมุน ปัดซ้ำเพื่อเพิ่มความเร็ว ปัดสวนทางเพื่อชะลอหรือกลับทิศ แตะขณะหมุนเพื่อชะลอ อ่านคำอวยพรที่ด้านบน ใช้ปุ่ม ← → หรือสเปซบาร์ได้",
-    "audioNote": "เมื่อล็อกหน้าจอหรือสลับแอป การหมุนและเสียงจะหยุดชั่วคราว โหมดปิดเสียงอาจทำให้ไม่ได้ยินเสียง เปิดเสียงเพื่อฟังตัวอย่าง",
+    "instructions": "**ปัดซ้ายหรือขวา**หรือ**แตะ**เพื่อหมุน ปัดซ้ำเพื่อเพิ่มความเร็ว ปัดสวนทางเพื่อชะลอหรือกลับทิศ **แตะขณะหมุน**เพื่อชะลอ อ่านคำอวยพรที่**ด้านบน** ใช้ปุ่ม **← →** หรือ**สเปซบาร์**ได้",
+    "audioNote": "เมื่อ**ล็อกหน้าจอ**หรือ**สลับแอป** การหมุนและเสียงจะหยุดชั่วคราว **โหมดปิดเสียง**อาจทำให้ไม่ได้ยินเสียง เปิดเสียงเพื่อฟังตัวอย่าง",
     "faces": "โชคดี|มั่งคั่ง|ความรัก|ผู้ช่วย|สุขภาพ|ปัญญา|สำเร็จ|สงบสุข",
     "wishes": "ขอให้โชคดีเสมอ|ขอให้ความพยายามผลิดอกออกผล|ขอให้พบความรักที่ดี|ขอให้มีคนคอยช่วยเหลือ|ขอให้สุขกายสบายใจ|ขอให้มีจิตใจแจ่มใส|ขอให้สมหวังดังใจ|ขอให้ทุกอย่างราบรื่น",
     "soundFailed": "ยังหมุนได้โดยไม่มีเสียง ปิดแล้วเปิดเสียงเพื่อลองอีกครั้ง",
     "cacheUnavailable": "อาจต้องใช้อินเทอร์เน็ตเพื่อเปิดอีกครั้ง บันทึก HTML ออฟไลน์ขณะยังเชื่อมต่ออยู่",
     "applying": "กำลังเปิดเวอร์ชันใหม่…",
     "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
+    "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลงคลิปบอร์ดแล้ว",
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกได้"
   }
 };
 
@@ -1567,6 +1636,20 @@ el('build').textContent=el('version').textContent=RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function renderText(node, text) {
+  if (!text.includes('**')) { node.textContent = text; return; }
+  node.replaceChildren();
+  const parts = text.split('**');
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else node.append(document.createTextNode(parts[i]));
+  }
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   const t = messages[code];
@@ -1582,7 +1665,7 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','close','sound']) el(id).setAttribute('aria-label',t[id]);
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) renderText(node, t[node.dataset.text]);
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -1784,9 +1867,54 @@ document.addEventListener('keydown',e=>{
     spin(e.key==='ArrowLeft'?-36:e.key==='ArrowRight'?36:0);
   }
 });
+let shareTimer;
+function setShareStatus(key) {
+  const status = el('shareStatus');
+  if (!status) return;
+  clearTimeout(shareTimer);
+  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  status.dataset.text = key;
+  status.textContent = messages[document.documentElement.lang][key];
+  shareTimer = setTimeout(() => setShareStatus(null), 4000);
+}
+if (el('share')) {
+  el('share').onclick = async () => {
+    const t = messages[document.documentElement.lang];
+    const url = el('moreApps')?.href ? new URL('../lucky-top/', el('moreApps').href).href : '';
+    const text = rotor.mode === 'rest'
+      ? t.title + ' · ' + t.faces.split('|')[rotor.face] + ' — ' + t.wishes.split('|')[rotor.face]
+      : t.title;
+    const payload = url ? text + '\n' + url : text;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t.title, text, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
+      else {
+        const box = document.createElement('textarea');
+        box.value = payload;
+        box.setAttribute('readonly', '');
+        box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        dialog.append(box);
+        box.select();
+        const ok = document.execCommand('copy');
+        box.remove();
+        if (!ok) throw Error('copy failed');
+      }
+      setShareStatus('shareCopied');
+    } catch {
+      setShareStatus('shareFailed');
+    }
+  };
+}
 document.addEventListener('visibilitychange',resume);
-el('help').onclick=()=>{dialog.showModal();dialog.scrollTop=0;resume();};
-dialog.addEventListener('close',()=>{play.focus({preventScroll:true});resume();});
+el('help').onclick=()=>{setShareStatus(null);dialog.showModal();dialog.scrollTop=0;resume();};
+dialog.addEventListener('close',()=>{setShareStatus(null);play.focus({preventScroll:true});resume();});
 studio.resize();
 translate();
 let dimensions=play.clientWidth+':'+play.clientHeight;

@@ -10,6 +10,20 @@ el('build').textContent=el('version').textContent=RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function renderText(node, text) {
+  if (!text.includes('**')) { node.textContent = text; return; }
+  node.replaceChildren();
+  const parts = text.split('**');
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else node.append(document.createTextNode(parts[i]));
+  }
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   const t = messages[code];
@@ -25,7 +39,7 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','close','sound']) el(id).setAttribute('aria-label',t[id]);
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) renderText(node, t[node.dataset.text]);
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -227,9 +241,54 @@ document.addEventListener('keydown',e=>{
     spin(e.key==='ArrowLeft'?-36:e.key==='ArrowRight'?36:0);
   }
 });
+let shareTimer;
+function setShareStatus(key) {
+  const status = el('shareStatus');
+  if (!status) return;
+  clearTimeout(shareTimer);
+  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  status.dataset.text = key;
+  status.textContent = messages[document.documentElement.lang][key];
+  shareTimer = setTimeout(() => setShareStatus(null), 4000);
+}
+if (el('share')) {
+  el('share').onclick = async () => {
+    const t = messages[document.documentElement.lang];
+    const url = el('moreApps')?.href ? new URL('../lucky-top/', el('moreApps').href).href : '';
+    const text = rotor.mode === 'rest'
+      ? t.title + ' · ' + t.faces.split('|')[rotor.face] + ' — ' + t.wishes.split('|')[rotor.face]
+      : t.title;
+    const payload = url ? text + '\n' + url : text;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t.title, text, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
+      else {
+        const box = document.createElement('textarea');
+        box.value = payload;
+        box.setAttribute('readonly', '');
+        box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        dialog.append(box);
+        box.select();
+        const ok = document.execCommand('copy');
+        box.remove();
+        if (!ok) throw Error('copy failed');
+      }
+      setShareStatus('shareCopied');
+    } catch {
+      setShareStatus('shareFailed');
+    }
+  };
+}
 document.addEventListener('visibilitychange',resume);
-el('help').onclick=()=>{dialog.showModal();dialog.scrollTop=0;resume();};
-dialog.addEventListener('close',()=>{play.focus({preventScroll:true});resume();});
+el('help').onclick=()=>{setShareStatus(null);dialog.showModal();dialog.scrollTop=0;resume();};
+dialog.addEventListener('close',()=>{setShareStatus(null);play.focus({preventScroll:true});resume();});
 studio.resize();
 translate();
 let dimensions=play.clientWidth+':'+play.clientHeight;

@@ -5,9 +5,6 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- **R053 分享按鈕位置**：本專案定位為八面占卜祝福陀螺（有「分享結果」動機），但 `AGENTS.md` 鎖定極簡主畫面不加常駐按鈕。待確認採方案 A（放「？」頂端）或方案 B（停穩顯示結果後才低調出現分享鍵）。
-- **主畫面祝福文字選取**：`main { user-select: none }` 且 `#caption { pointer-events: none }` 以確保整個桌面都能順暢撥動；是否開放結果態長按／複製祝福短句，待與手勢區域衝突一併討論。
-- **R034 使用說明分段粗體**：目前「？」內 `instructions` / `audioNote` / `browserUpdates` / `downloadHelp` 為純文字段落，尚待評估是否將 18 語關鍵動作加粗。
 - **產品名稱同名初查**：Google Play 已有 GoldVoyage 的 `LuckyTop`（見 `docs/RIGHTS.md`），目前以副標 *3D Fortune-Telling Spinning Top* 及獨立視覺區隔，公開風險仍需留意。
 
 ## 🏛️ 第一層：憲法原則（不可動底線）
@@ -27,6 +24,7 @@
 - `2026-12-20`｜離線與更新｜瀏覽器分頁開啟自動查版，主畫面安裝版採 `manual` 獨立快取僅於「？」手動更新；單檔 `offline.html` 固定版本、不載入統計；統計僅限正式站 `/lucky-top/` 送出 GoatCounter。
 - `2026-12-21`｜路徑與目錄｜`v002` 由 `/LuckyTop/` 遷至 `/lucky-top/`（保留 Git 歷史與儲存鍵），`v003` 補齊 README 公開目錄連結。
 - `2026-12-25`｜R042 補齊與發版（`v004`）｜頁首以獨立 `.version-line` 並排 `#version` 與 `.author-mark`（`by TaiOne`），「？」頁尾最底加入 18 語 `#moreApps` 連至公開目錄並加 `aria-label` 說明另開分頁；`tools/history.mjs` 與 `tools/verify.mjs` 只精準放行此單一連結（對齊提案 `R045`），其餘 `href`/`src` 維持嚴格封鎖；並已向共通規範登記提案 **`R077`**（`id: 2749`）補充畫布型 App 的 R042 選字／防穿透防呆。
+- `2026-12-25`｜R053 分享鍵、R034 說明粗體與專家收斂（`v005`）｜採方案 A 將 `#share` 置於「？」頂端守住主畫面極簡（停穩態分享當次祝福＋由 `#moreApps` 相對解析的正式網址，避免在 `app.js` 寫死 `peterkuo.github.io` 觸發離線檢查失敗）；18 語 `instructions`/`audioNote` 以安全 DOM `renderText()`（零 `innerHTML`）轉 `<strong>`；補 `#language` 防截字 `min-width`/`white-space: nowrap`；拍板維持 `#caption { pointer-events: none }` 與 18 語自然標點（`LOG-0001` 結案）。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-20`｜開啟「減少動態效果」後直接跳到停穩｜原 `app.js` 有直接跑完物理步數的分支；已移除並於 `browser-test.mjs` 驗證旋轉中與倒下過程皆有多幀差異。
@@ -38,5 +36,4 @@
 
 > 日常討論拍板、解坑、換題或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。
 
-- `LOG-0001`｜祝福短句依語言習慣使用標點（如泰文不加句點）｜狀態：累積中（來自既有交接紀錄，未改產品）。
-- `2026-12-25`｜收尾留待下次討論：R053 分享按鈕、主畫面 `#caption` 選字、R034 說明重點粗體；本輪 `v004` 獲准提交發布並已登記提案 `R077`。
+（已於 2026-12-25 `v005` 里程碑收斂清空；`LOG-0001`、R053、R034 與 `#caption` 選字均已拍板上移至第二層。）

@@ -63,6 +63,23 @@ test('R042 plain-text author mark and localized footer directory link', () => {
   }
 });
 
+test('R053 share in Help, R034 bold emphasis, and language select min-width', () => {
+  const page = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  assert.match(page, /<dialog\b[\s\S]*?id="share"[\s\S]*?<label>/);
+  assert.match(offline, /<dialog\b[\s\S]*?id="share"[\s\S]*?<label>/);
+  assert.doesNotMatch(read('app.js'), /\binnerHTML\b/);
+  assert.match(css, /#language\s*\{[^}]*min-width:\s*112px[^}]*white-space:\s*nowrap/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const k of ['share', 'shareCopied', 'shareFailed']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+    for (const k of ['instructions', 'audioNote']) {
+      const marks = (t[k].match(/\*\*/g) || []).length;
+      assert.ok(marks >= 2 && marks % 2 === 0, lang + ' ' + k + ' balanced bold markers');
+    }
+  }
+});
+
 test('keyboard shortcuts trigger the download link', () => {
   let keydown, calls = 0;
   runInNewContext(read('download.js'), {document:{

@@ -80,6 +80,15 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="share-bar">
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15V4m0 0-4 4m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+        </svg>
+        <span data-text="share">Share</span>
+      </button>
+      <span id="shareStatus" role="status" aria-live="polite"></span>
+    </div>
     <label><span data-text="language"></span><select id="language" aria-label="Language"></select></label>
     <p id="instructions" data-text="instructions"></p>
     <p data-text="audioNote"></p>

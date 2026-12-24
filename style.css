@@ -48,9 +48,15 @@ dialog::backdrop { background:#160901a6 }
 form,label { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:1rem }
 form { position:sticky; top:0; background:#fffbf2; padding:14px 0 10px; border-bottom:1px solid #d9cbbb }
 select { max-width:66%; font-size:1rem }
+#language { min-width:112px; white-space:nowrap }
+@media(max-width:600px) { #language { min-width:7.4rem } }
+.share-bar { margin:0 0 1rem }
+#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:#e7dcc7; font-weight:600 }
+#share svg { width:20px; height:20px; flex:none }
+#shareStatus:not(:empty) { display:block; margin-top:6px; font-size:.92rem; color:#345747; font-weight:500 }
 #close { border-radius:50%; font-size:24px; line-height:1; width:46px }
 #update { display:block; margin-top:12px }
-#instructions { font-weight:500 }
+dialog strong { font-weight:700 }
 h2 { margin:0 }
 h3 { margin-bottom:.25rem }
 p { margin-top:.25rem }

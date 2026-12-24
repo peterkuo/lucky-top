@@ -82,6 +82,15 @@
   - 實機待測：iPhone Safari、iPad Safari、Android Chrome（安全區留白、工具列伸縮、單手握持、音效音量、震動、幀率、主畫面安裝與跨版手動更新）。
   - 18 語系新增 `moreApps` / `moreAppsLabel` 文案待母語者複核；Google Play 同名初查（`LuckyTop`）與 `LOG-0001` 祝福標點維持追蹤。
 - **下一步（下次重啟對話再討論）**：
-  - **R053 分享按鈕位置**（放「？」頂端維持極簡 vs 停穩結果態低調出現）。
-  - **主畫面 `#caption` 祝福選字**（與全畫面撥動手勢取捨）與 **R034 說明重點粗體**。
   - 追蹤共通規範提案 `R045`、`R077` 及正式站 R009／R042／GoatCounter 後台驗收。
+
+## v005 · R053 分享鍵、R034 說明重點粗體與語系選單防截字
+
+- **拍板與授權**：2026-12-25，使用者授權以專家角度定案、實作、提交並發布 `v005`。
+- **實作內容**：
+  - **R053 分享按鈕（方案 A，置於「？」說明頁頂端）**：守住 `AGENTS.md` 極簡主畫面不新增任何常駐按鈕；於 `<dialog>` 頂端新增 `#share`（高 ≥ 46px，18 語系 `share`／`shareCopied`／`shareFailed`）。停穩結果態時帶出當次面名、祝福與乾淨正式網址（由 `#moreApps` 相對解析 `../lucky-top/`，零寫死外網字串且離線單檔同享）；支援 `navigator.share` 與剪貼簿（含 dialog 內 `textarea` 備援）複製回饋。
+  - **R034 使用說明重點粗體**：於 18 語系 `instructions` 與 `audioNote` 標記關鍵動作，以 `app.js` 安全 DOM 節點 `renderText()`（零 `innerHTML`）轉為 `<strong>` 粗體。
+  - **`#language` 防截字**：`style.css` 新增桌機 `min-width: 112px; white-space: nowrap`、手機 `min-width: 7.4rem`。
+  - **專家定案留存**：維持 `#caption { pointer-events: none }` 保住整片木桌撥動手感（分享文字交給 `#share`）、維持 18 語自然祝福標點（結案 `LOG-0001`）。
+- **測試結果**：`node --test tools/verify.mjs tools/top.test.mjs` **25/25 PASS**；Edge 無頭瀏覽器驗證桌面 `1280x800`、手機 `390x844` RTL 與 `file://` `offline.html`（含 `#share` 原生分享與剪貼簿備援、R034 粗體與 `#language` 寬度）0 錯誤、無溢位。
+- **已知限制與下一步**：待實機驗證 iOS/iPad Safari 與 Android Chrome（含系統分享面板、音效、震動、安裝更新）；若 `peterkuo.github.io:443` 連線受阻致清單同步未完，待恢復後於 `webapp-kit` 補跑 `node tools/publish-app.mjs lucky-top --sync`。
