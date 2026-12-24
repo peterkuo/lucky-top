@@ -24,6 +24,7 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close','sound']) el(id).setAttribute('aria-label',t[id]);
+  el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
 }
 language.onchange = () => {

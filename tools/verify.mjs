@@ -9,6 +9,12 @@ import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
+const moreAppsLink = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/g;
+const stripMoreApps = html => {
+  const matches = html.match(moreAppsLink) || [];
+  assert.ok(matches.length <= 1, 'Expected at most one #moreApps directory link');
+  return html.replace(moreAppsLink, '');
+};
 
 test('manual update instructions require a visible update control', () => {
   const page = read('index.html');
@@ -37,9 +43,24 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.doesNotMatch(stripMoreApps(html), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('R042 plain-text author mark and localized footer directory link', () => {
+  const page = read('index.html');
+  const offline = read('offline.html');
+  assert.match(page, /<div class="version-line" dir="ltr"><small id="version"><\/small> <small class="author-mark">by TaiOne<\/small><\/div>/);
+  assert.match(offline, /<div class="version-line" dir="ltr"><small id="version"><\/small> <small class="author-mark">by TaiOne<\/small><\/div>/);
+  assert.equal((page.match(moreAppsLink) || []).length, 1);
+  assert.equal((offline.match(moreAppsLink) || []).length, 1);
+  const css = read('style.css');
+  assert.match(css, /\.version-line\s*\{[^}]*pointer-events:\s*auto[^}]*user-select:\s*text/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang + ' moreAppsLabel');
+  }
 });
 
 test('keyboard shortcuts trigger the download link', () => {
@@ -187,7 +208,7 @@ test('canonical, alternate links and sitemap cover the same public language page
   assert.deepEqual(links.map(([,lang,url])=>[lang,url]).sort(),expected.sort());
   const locations=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   assert.deepEqual(locations.sort(),expected.map(([,url])=>url).sort());
-  assert.doesNotMatch(read('offline.html'),/hreflang|rel="canonical"|peterkuo\.github\.io/);
+  assert.doesNotMatch(stripMoreApps(read('offline.html')),/hreflang|rel="canonical"|peterkuo\.github\.io/);
 });
 
 test('reserve extra space below the top inset', () => {
@@ -330,4 +351,6 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
+  assert.throws(()=>fixedHTML(html+'<a href="https://example.org/">x</a>',version,license));
+  assert.throws(()=>fixedHTML(html+'<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">dup</a>',version,license));
 });

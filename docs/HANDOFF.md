@@ -61,3 +61,27 @@
 ## v002 · 直接更名
 
 - LuckyTop 移至 [lucky-top](https://peterkuo.github.io/lucky-top/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。
+
+## v003 · 公開目錄連結
+
+- 已發布提交 `ec07e0b`，於 README 補上既有 `/webApps/` 公開目錄連結並封存 `history/v002.html`。
+
+## v004 · R042 補齊與知識庫建立
+
+- **查核日期與基準**：2026-12-25，對照 `webapp-kit` 規範 `b580bef6604c`；使用者已授權本輪 `git` 存檔與 `gh` 發布並同步兩份清單。
+- **目前進度與變動**：
+  - 補齊 **R042**：頁首新增獨立可選取純文字 `.version-line` 並排 `#version` 與 `.author-mark`（`by TaiOne`，`dir="ltr"`，顯式覆寫 `pointer-events: auto; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default`，Tab 跳過且點擊不觸發起轉）；「？」頁尾最底新增 18 語系 `#moreApps` 連結（`https://peterkuo.github.io/webApps/`，`target="_blank"`，`rel="noopener noreferrer"`，觸控高 ≥ 44px，含 `moreAppsLabel` 無障礙「另開分頁」說明）。
+  - 更新 `tools/history.mjs` 與 `tools/verify.mjs`：精準只放行唯一一筆 exact `#moreApps` 連結（對齊提案 `R045`），其餘 `href`/`src` 與外連維持嚴格封鎖；補上 R042 與外連拒絕測試。
+  - 建立 `docs/KNOWLEDGE.md`（三層結構精簡版）並更新本交接檔；以 `node tools/prepare-preview.mjs` 編為 `v004` 並重建 `offline.html`。
+  - 已向共通規範登記提案 **`R077`**（事件 `id: 2749`，request `lucky-top-5b5db598-r042-canvas-select-override`）：全螢幕畫布型 App 補上 R042 時須覆寫 `user-select` 與 `pointer-events` 防呆並納入自動化驗收。
+- **測試方式與結果（本機）**：
+  - 執行 `node --test tools/verify.mjs tools/top.test.mjs`：**24/24 PASS**（本機預覽請跑 `node tools/preview.mjs`，選用 Playwright 整合測試為 `node tools/browser-test.mjs http://127.0.0.1:4173/`）。
+  - 靜態掃描：9 支 JS 語法全過、27 個 HTML `id` 無重複、`preview.mjs` 放行清單覆蓋 `sw.js` 全 33 檔、18 份 manifest 與 18 語系完整、`offline.html` 僅保留單一 `https://peterkuo.github.io/webApps/` 連結。
+  - Edge 無頭瀏覽器（CDP，暫存驗證腳本測完已刪）：0 筆 `console.error` / `pageerror` / 失敗請求；桌面 `1280x800`、手機 `390x844`（含 `prefers-reduced-motion: reduce` 完整 8/8 幀旋轉）與 `320x568` RTL（`.version-line` 右界 `121`、`#sound` 左界 `211` 無重疊）均無溢位、`#help`/`#sound`/`#play` 可見且 ≥ 44px、`#language` 實寬 `167px` 無截字；旋轉→煞停→讀面→切語言不重抽→`localStorage`（`ja` + 靜音）重整還原、`history/index.json` 載入舊版、R042 選字／不可點／無焦點全過；`offline.html` 以 `file://` 開啟 0 筆 HTTP 請求並正常旋轉。
+- **已知限制與待實機**：
+  - 實機待測：iPhone Safari、iPad Safari、Android Chrome（安全區留白、工具列伸縮、單手握持、音效音量、震動、幀率、主畫面安裝與跨版手動更新）。
+  - 18 語系新增 `moreApps` / `moreAppsLabel` 文案待母語者複核；Google Play 同名初查（`LuckyTop`）與 `LOG-0001` 祝福標點維持追蹤。
+- **下一步（下次重啟對話再討論）**：
+  - **R053 分享按鈕位置**（放「？」頂端維持極簡 vs 停穩結果態低調出現）。
+  - **主畫面 `#caption` 祝福選字**（與全畫面撥動手勢取捨）與 **R034 說明重點粗體**。
+  - 追蹤共通規範提案 `R045`、`R077` 及正式站 R009／R042／GoatCounter 後台驗收。

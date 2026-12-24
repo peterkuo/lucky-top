@@ -39,7 +39,9 @@ const messages = {
     "wishes": "May luck be on your side.|May your efforts bear fruit.|May love find you.|May a helping hand be near.|May you feel well in body and mind.|May you see things clearly.|May your hopes take shape.|May all be well with you.",
     "soundFailed": "Sound unavailable. You can still spin. Toggle sound to retry.",
     "cacheUnavailable": "Offline reopening is unavailable. Save the offline HTML while online.",
-    "applying": "Opening the new version…"
+    "applying": "Opening the new version…",
+    "moreApps": "View more apps by TaiOne ↗",
+    "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -79,7 +81,9 @@ const messages = {
     "wishes": "願你萬事順心。|願你的付出都有收穫。|願你遇見美好的人。|願你一路有人相助。|願你身心安康。|願你心中清明。|願你所願皆有所成。|願你一切安好。",
     "soundFailed": "音效無法播放，仍可轉動。請關閉再開啟音效重試。",
     "cacheUnavailable": "目前無法保證離線重開，請趁連網時下載離線版 HTML。",
-    "applying": "正在開啟新版…"
+    "applying": "正在開啟新版…",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -119,7 +123,9 @@ const messages = {
     "wishes": "愿你万事顺心。|愿你的付出都有收获。|愿你遇见美好的人。|愿你一路有人相助。|愿你身心安康。|愿你心中清明。|愿你所愿皆有所成。|愿你一切安好。",
     "soundFailed": "音效无法播放，仍可转动。请关闭再开启音效重试。",
     "cacheUnavailable": "目前无法保证离线重开，请联网时下载离线版 HTML。",
-    "applying": "正在打开新版…"
+    "applying": "正在打开新版…",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）"
   },
   "ja": {
     "name": "日本語",
@@ -159,7 +165,9 @@ const messages = {
     "wishes": "すべてがうまくいきますように。|努力が実りますように。|素敵な出会いがありますように。|支えてくれる人に恵まれますように。|心も体も健やかに。|心が晴れますように。|願いが叶いますように。|穏やかに過ごせますように。",
     "soundFailed": "音が出なくても回せます。効果音を一度オフにしてからオンにしてください。",
     "cacheUnavailable": "オフラインで再起動できない場合があります。接続中にオフライン版 HTML を保存してください。",
-    "applying": "新版を開いています…"
+    "applying": "新版を開いています…",
+    "moreApps": "TaiOne のほかのアプリを見る ↗",
+    "moreAppsLabel": "TaiOne のほかのアプリを見る（新しいタブで開く）"
   },
   "ko": {
     "name": "한국어",
@@ -199,7 +207,9 @@ const messages = {
     "wishes": "모든 일이 잘 풀리기를.|노력이 결실을 맺기를.|좋은 인연을 만나기를.|기댈 사람이 곁에 있기를.|몸과 마음이 건강하기를.|마음이 맑아지기를.|바라는 일이 이루어지기를.|늘 평안하기를.",
     "soundFailed": "소리 없이도 돌릴 수 있습니다. 효과음을 껐다 켜서 다시 시도하세요.",
     "cacheUnavailable": "오프라인에서 다시 열리지 않을 수 있습니다. 연결된 동안 오프라인 HTML을 저장하세요.",
-    "applying": "새 버전을 여는 중…"
+    "applying": "새 버전을 여는 중…",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열림)"
   },
   "es": {
     "name": "Español",
@@ -239,7 +249,9 @@ const messages = {
     "wishes": "Que la suerte te sonría.|Que tu esfuerzo dé frutos.|Que el amor te encuentre.|Que siempre tengas apoyo.|Que goces de buena salud.|Que veas con claridad.|Que se cumplan tus sueños.|Que todo te vaya bien.",
     "soundFailed": "Puedes girar sin sonido. Desactiva el sonido y vuelve a activarlo para reintentar.",
     "cacheUnavailable": "Puede que necesites conexión para volver a abrir la aplicación. Guarda el HTML sin conexión ahora.",
-    "applying": "Abriendo la nueva versión…"
+    "applying": "Abriendo la nueva versión…",
+    "moreApps": "Ver más aplicaciones de TaiOne ↗",
+    "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"
   },
   "pt": {
     "name": "Português",
@@ -279,7 +291,9 @@ const messages = {
     "wishes": "Que a sorte sorria para você.|Que seu esforço dê frutos.|Que o amor encontre você.|Que nunca falte apoio.|Que você tenha saúde.|Que sua mente tenha clareza.|Que seus sonhos se realizem.|Que tudo fique bem.",
     "soundFailed": "Você pode girar sem som. Desligue e ligue o som para tentar novamente.",
     "cacheUnavailable": "Talvez seja preciso estar online para reabrir o app. Salve o HTML offline enquanto estiver conectado.",
-    "applying": "Abrindo a nova versão…"
+    "applying": "Abrindo a nova versão…",
+    "moreApps": "Ver mais aplicativos de TaiOne ↗",
+    "moreAppsLabel": "Ver mais aplicativos de TaiOne (abre em uma nova aba)"
   },
   "fr": {
     "name": "Français",
@@ -319,7 +333,9 @@ const messages = {
     "wishes": "Que la chance vous sourie.|Que vos efforts portent leurs fruits.|Que l’amour croise votre chemin.|Que le soutien ne vous manque jamais.|Que la santé vous accompagne.|Que votre esprit soit clair.|Que vos rêves se réalisent.|Que tout aille bien pour vous.",
     "soundFailed": "La toupie fonctionne sans son. Coupez puis réactivez le son pour réessayer.",
     "cacheUnavailable": "La réouverture hors ligne est incertaine. Enregistrez le fichier HTML hors ligne pendant que vous êtes connecté.",
-    "applying": "Ouverture de la nouvelle version…"
+    "applying": "Ouverture de la nouvelle version…",
+    "moreApps": "Voir d’autres applications de TaiOne ↗",
+    "moreAppsLabel": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
   },
   "de": {
     "name": "Deutsch",
@@ -359,7 +375,9 @@ const messages = {
     "wishes": "Möge dir das Glück hold sein.|Möge deine Mühe Früchte tragen.|Möge die Liebe dich finden.|Möge dir jemand zur Seite stehen.|Bleib gesund an Körper und Geist.|Mögest du klar sehen.|Mögen deine Wünsche wahr werden.|Möge es dir gut gehen.",
     "soundFailed": "Der Kreisel funktioniert ohne Ton. Zum erneuten Versuch den Ton aus- und einschalten.",
     "cacheUnavailable": "Zum erneuten Öffnen ist eventuell Internet nötig. Speichere die Offline-HTML-Datei, solange du online bist.",
-    "applying": "Neue Version wird geöffnet…"
+    "applying": "Neue Version wird geöffnet…",
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)"
   },
   "it": {
     "name": "Italiano",
@@ -399,7 +417,9 @@ const messages = {
     "wishes": "Che la fortuna ti sorrida.|Che i tuoi sforzi diano frutto.|Che l’amore ti trovi.|Che tu abbia sempre un sostegno.|Che tu stia bene nel corpo e nella mente.|Che tu veda con chiarezza.|Che i tuoi sogni si avverino.|Che tutto ti vada bene.",
     "soundFailed": "Puoi girare senza audio. Disattiva e riattiva il suono per riprovare.",
     "cacheUnavailable": "Potrebbe servire una connessione per riaprire l’app. Salva il file HTML offline mentre sei online.",
-    "applying": "Apertura della nuova versione…"
+    "applying": "Apertura della nuova versione…",
+    "moreApps": "Scopri altre app di TaiOne ↗",
+    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
   },
   "ru": {
     "name": "Русский",
@@ -439,7 +459,9 @@ const messages = {
     "wishes": "Пусть удача вам улыбнётся.|Пусть ваши усилия принесут плоды.|Пусть вас найдёт любовь.|Пусть рядом будет поддержка.|Крепкого здоровья и бодрости духа.|Пусть мысли будут ясными.|Пусть мечты сбудутся.|Пусть всё будет хорошо.",
     "soundFailed": "Можно крутить без звука. Чтобы повторить попытку, выключите и снова включите звук.",
     "cacheUnavailable": "Для запуска может понадобиться интернет. Пока вы в сети, сохраните автономный HTML-файл.",
-    "applying": "Открывается новая версия…"
+    "applying": "Открывается новая версия…",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
   },
   "tr": {
     "name": "Türkçe",
@@ -479,7 +501,9 @@ const messages = {
     "wishes": "Şansın açık olsun.|Emeklerin karşılık bulsun.|Aşk seni bulsun.|Yolunda hep destek bulasın.|Bedenin ve ruhun sağlıklı olsun.|Zihnin berrak olsun.|Dileklerin gerçek olsun.|Her şey gönlünce olsun.",
     "soundFailed": "Sessiz de döndürebilirsin. Yeniden denemek için sesi kapatıp aç.",
     "cacheUnavailable": "Yeniden açmak için internet gerekebilir. Bağlıyken çevrimdışı HTML dosyasını kaydet.",
-    "applying": "Yeni sürüm açılıyor…"
+    "applying": "Yeni sürüm açılıyor…",
+    "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
+    "moreAppsLabel": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
   },
   "ar": {
     "name": "العربية",
@@ -519,7 +543,9 @@ const messages = {
     "wishes": "نتمنى لك حظًا سعيدًا.|ليثمر سعيك خيرًا.|ليلقاك الحب في دربك.|ليكن العون قريبًا منك.|دمت بصحة وعافية.|ليصفُ ذهنك.|لتتحقق أمنياتك.|دمت بخير وسلام.",
     "soundFailed": "يمكنك التدوير بلا صوت. أوقف الصوت ثم فعّله لإعادة المحاولة.",
     "cacheUnavailable": "قد تحتاج إلى الاتصال لإعادة الفتح. احفظ ملف HTML للاستخدام دون اتصال وأنت متصل.",
-    "applying": "جارٍ فتح النسخة الجديدة…"
+    "applying": "جارٍ فتح النسخة الجديدة…",
+    "moreApps": "عرض تطبيقات أخرى من TaiOne ↗",
+    "moreAppsLabel": "عرض تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)"
   },
   "hi": {
     "name": "हिन्दी",
@@ -559,7 +585,9 @@ const messages = {
     "wishes": "भाग्य आपका साथ दे।|आपकी मेहनत रंग लाए।|आपको सच्चा प्यार मिले।|हर कदम पर साथ मिले।|तन और मन स्वस्थ रहें।|मन में स्पष्टता बनी रहे।|आपकी इच्छाएँ पूरी हों।|आप सदा सुखी रहें।",
     "soundFailed": "बिना ध्वनि के भी घुमा सकते हैं। फिर से कोशिश करने के लिए ध्वनि बंद करके चालू करें।",
     "cacheUnavailable": "दोबारा खोलने के लिए इंटरनेट की ज़रूरत हो सकती है। ऑनलाइन रहते हुए ऑफ़लाइन HTML सहेजें।",
-    "applying": "नया संस्करण खुल रहा है…"
+    "applying": "नया संस्करण खुल रहा है…",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
   },
   "bn": {
     "name": "বাংলা",
@@ -599,7 +627,9 @@ const messages = {
     "wishes": "ভাগ্য আপনার সহায় হোক।|পরিশ্রমের ফল পান।|ভালোবাসা খুঁজে পান।|পাশে কাউকে পান।|দেহ ও মন সুস্থ থাকুক।|চিন্তা স্বচ্ছ হোক।|আপনার স্বপ্ন পূরণ হোক।|আপনি ভালো থাকুন।",
     "soundFailed": "শব্দ ছাড়াও ঘোরাতে পারবেন। আবার চেষ্টা করতে শব্দ বন্ধ করে চালু করুন।",
     "cacheUnavailable": "আবার খুলতে ইন্টারনেট লাগতে পারে। অনলাইনে থাকতেই অফলাইন HTML সংরক্ষণ করুন।",
-    "applying": "নতুন সংস্করণ খুলছে…"
+    "applying": "নতুন সংস্করণ খুলছে…",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -639,7 +669,9 @@ const messages = {
     "wishes": "Semoga keberuntungan menyertaimu.|Semoga usahamu berbuah manis.|Semoga cinta menghampirimu.|Semoga selalu ada yang membantumu.|Semoga jiwa dan ragamu sehat.|Semoga pikiranmu jernih.|Semoga impianmu terwujud.|Semoga kamu selalu baik-baik saja.",
     "soundFailed": "Gasing tetap bisa berputar tanpa suara. Matikan lalu aktifkan suara untuk mencoba lagi.",
     "cacheUnavailable": "Koneksi mungkin diperlukan untuk membuka kembali aplikasi. Simpan HTML luring saat masih terhubung.",
-    "applying": "Membuka versi baru…"
+    "applying": "Membuka versi baru…",
+    "moreApps": "Lihat aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (buka di tab baru)"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -679,7 +711,9 @@ const messages = {
     "wishes": "Chúc bạn gặp nhiều may mắn.|Mong công sức của bạn được đền đáp.|Chúc bạn gặp được người thương.|Mong bạn luôn có người giúp đỡ.|Chúc bạn luôn khỏe mạnh.|Mong tâm trí bạn luôn sáng suốt.|Chúc bạn đạt được ước mơ.|Chúc bạn luôn bình an.",
     "soundFailed": "Bạn vẫn có thể quay khi không có âm thanh. Tắt rồi bật lại âm thanh để thử lại.",
     "cacheUnavailable": "Có thể cần có mạng để mở lại ứng dụng. Hãy lưu HTML ngoại tuyến khi còn kết nối.",
-    "applying": "Đang mở phiên bản mới…"
+    "applying": "Đang mở phiên bản mới…",
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)"
   },
   "th": {
     "name": "ไทย",
@@ -719,7 +753,9 @@ const messages = {
     "wishes": "ขอให้โชคดีเสมอ|ขอให้ความพยายามผลิดอกออกผล|ขอให้พบความรักที่ดี|ขอให้มีคนคอยช่วยเหลือ|ขอให้สุขกายสบายใจ|ขอให้มีจิตใจแจ่มใส|ขอให้สมหวังดังใจ|ขอให้ทุกอย่างราบรื่น",
     "soundFailed": "ยังหมุนได้โดยไม่มีเสียง ปิดแล้วเปิดเสียงเพื่อลองอีกครั้ง",
     "cacheUnavailable": "อาจต้องใช้อินเทอร์เน็ตเพื่อเปิดอีกครั้ง บันทึก HTML ออฟไลน์ขณะยังเชื่อมต่ออยู่",
-    "applying": "กำลังเปิดเวอร์ชันใหม่…"
+    "applying": "กำลังเปิดเวอร์ชันใหม่…",
+    "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
   }
 };
 
