@@ -94,3 +94,27 @@
   - **專家定案留存**：維持 `#caption { pointer-events: none }` 保住整片木桌撥動手感（分享文字交給 `#share`）、維持 18 語自然祝福標點（結案 `LOG-0001`）。
 - **測試結果**：`node --test tools/verify.mjs tools/top.test.mjs` **25/25 PASS**；Edge 無頭瀏覽器驗證桌面 `1280x800`、手機 `390x844` RTL 與 `file://` `offline.html`（含 `#share` 原生分享與剪貼簿備援、R034 粗體與 `#language` 寬度）0 錯誤、無溢位。
 - **已知限制與下一步**：待實機驗證 iOS/iPad Safari 與 Android Chrome（含系統分享面板、音效、震動、安裝更新）；若 `peterkuo.github.io:443` 連線受阻致清單同步未完，待恢復後於 `webapp-kit` 補跑 `node tools/publish-app.mjs lucky-top --sync`。
+
+## v006 · R2 最新規範升級、UI 打磨、封存 `v005` 與 GitHub Actions CI
+
+- **查核與授權**：2026-12-25，使用者全權委任依 `webapp-kit` 最新規範（`d6540e5`）升級、UI 打磨、封存舊版、`git commit`/`push` 發布（不更動 `webApps` 公開清單，由協調者統一批次同步）。
+- **實作內容**：
+  - **四層 `docs/KNOWLEDGE.md`**：重整為 `🎯 願景／憲法／真人原話` → `💡 給人看的技術真相與決策依據` → `⭐ 核心決策與踩坑解法` → `📥 近期收件區`（保留全部既有原則與決策，≤ 150 行）。
+  - **穩健性底線（防禦性前端）**：`app.js` 新增安全 `readStore`/`writeStore`/`removeStore`（全包 `try/catch` 且維持 `getItem`/`setItem`/`removeItem` 以相容 `history.mjs` 隔離）與 `LuckyTop.prefs`（`schemaVersion: 1` JSON，讀到損毀自動降級回預設／舊鍵 `LuckyTop.language`、`LuckyTop.sound`）；新增全域 `error`／`unhandledrejection` 逃生出口 `#fatal`（18 語系 `errorFallback`、`reloadPage`、`resetSettings`，採 `history.go(0)` 重載以維持 `offline.html` 零 `location.reload` 規範，點擊重設僅清本 App 三個鍵）。
+  - **系列一致性與 UI 專業打磨**：
+    - `style.css` 導入共用 Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、`:focus-visible`、WCAG AA 對比度與 `@media (prefers-reduced-motion: reduce)`（僅停用非必要 UI 過渡，陀螺 3D 完整物理旋轉維持不變）。
+    - `#share`（R053，`help-top`）改採呼應陀螺綠玉頂蓋的深玉綠 `--accent` 主視覺按鈕；原會下推版面的 4 秒文字 `#shareStatus` 改為 `dialog` 頂層 `position: fixed` **零版面擠動浮動膠囊 Toast，1.8 秒自動淡出**。
+    - 補齊快捷鍵 `?` 開啟說明（搭配既有的 `Esc` 關彈窗與 `Ctrl/⌘+S` 下載離線單檔）；`dialog` 加柔和層次陰影、毛玻璃固定標題列、精緻 `#language`/`#offline`/`#update` 邊框與懸停回饋。
+    - `index.html` 於 `<!-- web:head -->` 內補齊 Open Graph（`og:type`、`og:title`、`og:description`、`og:url`、`og:image`），零汙染 `offline.html`。
+  - **CI 與煙霧腳本**：`tools/preview.mjs` 匯出 `isAllowedPreviewFile` 供 `tools/smoke.mjs`（Silent-on-Pass）共用，新增 `.github/workflows/verify.yml`（自動執行 `tools/verify.mjs`、`tools/top.test.mjs`、Playwright 桌機/手機無頭煙霧與部署後線上 Pages 巡檢）。
+  - **版號與封存**：以 `tools/prepare-preview.mjs` 編至 `v006` 並重建 `offline.html`；以 `tools/history.mjs` 封存 `v005`（`c507cce5e504726d0efbe81fdb29868a513e73e0`）至 `history/v005.html` 與 `history/index.json`。
+- **測試與驗收結果**：
+  - 語法檢查：21 支 `.js`/`.mjs` 全過；`index.html`/`offline.html` 零重複 `id`、零外部執行期 CDN。
+  - 單元與靜態測試：`node --test tools/verify.mjs tools/top.test.mjs` **26/26 PASS**（新增 R2 Tokens/OG/防禦性處理/快捷鍵/CI 回歸測試）。
+  - 無頭瀏覽器（Edge CDP，暫存驗證腳本測完已刪）：
+    - 桌機 `1280x800`：Tokens、OG、`v006`、R042 選字、`?`/`Esc`、旋轉與煞停、切語言不重抽、`#share` 浮動 Toast 零版面擠動且 1.8s 淡出、`history/index.json` 載入 `v005`、偏好重整還原、損毀 JSON 降級、`#fatal` 顯示與重設清除全過，0 預期外錯誤／HTTP 失敗／溢位。
+    - 手機 `390x844`（RTL＋`prefers-reduced-motion: reduce`）：0 溢位、旋轉 **10/10 幀相異**、0 錯誤。
+    - 離線單檔 `offline.html`（`file://`）：`v006`、0 筆 HTTP 請求、旋轉 **6/6 幀相異**、`#share` 網址相對解析正常。
+- **已知限制與下一步**：
+  - `webApps` 公開清單待協調者統一批次同步至 `v006`。
+  - 實機待測：iOS/iPad Safari 與 Android Chrome（安全區留白、工具列伸縮、系統分享面板、音效、震動、安裝與跨版手動更新）；18 語新增 `errorFallback`/`reloadPage`/`resetSettings` 待母語者複核；Google Play 同名初查維持追蹤。

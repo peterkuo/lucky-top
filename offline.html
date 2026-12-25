@@ -10,10 +10,28 @@
   <meta name="apple-mobile-web-app-title" content="Lucky Spinning Top">
   <meta name="robots" content="noindex">
   <style>
-:root { font: 100%/1.5 system-ui,sans-serif; background:#23130e; color:#ffeac6 }
+:root {
+  --bg: #23130e;
+  --surface: #fffbf2;
+  --ink: #ffeac6;
+  --ink-surface: #39261a;
+  --accent: #345747;
+  --accent-hover: #294739;
+  --accent-soft: #efe7d7;
+  --line: #d3d3c9;
+  --line-warm: #d9cbbb;
+  --border-dialog: #c9a679;
+  --soft: #5c4636;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui,sans-serif;
+  background: var(--bg);
+  color: var(--ink)
+}
 * { box-sizing:border-box }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
 @supports (height: 1svh) {
   :root { --top-gap: clamp(40px,6svh,72px) }
 }
@@ -23,22 +41,26 @@
 body { margin:0; overflow:hidden }
 main { position:relative; isolation:isolate; width:100%; height:100vh; height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
-header { position:absolute; z-index:2; top:calc(env(safe-area-inset-top,0px) + var(--top-gap)); left:max(6%,env(safe-area-inset-left)); right:max(5%,env(safe-area-inset-right)); display:flex; gap:5px; align-items:center; pointer-events:none }
+header { position:absolute; z-index:2; top:calc(env(safe-area-inset-top,0px) + var(--top-gap)); left:max(6%,env(safe-area-inset-left)); right:max(5%,env(safe-area-inset-right)); display:flex; gap:6px; align-items:center; pointer-events:none }
 header small { font:500 13px/1.4 system-ui; letter-spacing:.09em; text-shadow:0 1px 4px #190902; color:#f0d7ae }
 .version-line { margin-right:auto; pointer-events:auto; user-select:text; -webkit-user-select:text; -webkit-touch-callout:default; cursor:text; white-space:nowrap }
 .version-line .author-mark { color:#d5ba8e; letter-spacing:.03em }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#efe7d7; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
+button,select,#offline { min-width:var(--tap-min); min-height:46px; font:inherit; border:0; border-radius:var(--radius); background:var(--accent-soft); color:inherit; padding:8px; cursor:pointer; touch-action:manipulation; transition:background-color .16s ease, transform .12s ease, opacity .16s ease }
 header button { pointer-events:auto; padding:9px; background:transparent; display:grid; place-items:center; filter:drop-shadow(0 1px 3px #1a0905) }
 svg { width:25px; height:25px; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; fill:none }
 #sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves { display:none }
-@media (hover:hover) { header button:hover { background:#fff2d615 } }
-button:active:not(#play) { transform:scale(.95) }
-:focus-visible { outline:2px solid currentColor; outline-offset:1px }
+@media (hover:hover) {
+  header button:hover { background:#fff2d61f }
+  #share:hover { background:var(--accent-hover) }
+  #offline:hover,#update:hover,#close:hover,#pastVersions a:hover,#allVersions:hover,#fatal button:hover { background:#e4d9c4 }
+}
+button:active:not(#play),#offline:active { transform:scale(.97) }
+:focus-visible { outline:2px solid currentColor; outline-offset:2px }
 #play { position:absolute; inset:0; width:100%; height:100%; padding:0; background:none; touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent; border-radius:0 }
 #play:active { cursor:grabbing }
 #play:focus-visible { outline-offset:-6px }
 #caption { position:absolute; pointer-events:none; inset-inline:6%; bottom:max(4%,env(safe-area-inset-bottom)); height:22%; display:grid; place-items:center; text-align:center; font-family:Georgia,'Songti TC','Noto Serif TC','Yu Mincho',serif; font-size:clamp(18px,2.5vmin,26px); line-height:1.52; color:#ffebcd; text-shadow:0 2px 8px #1b0901 }
-#invitation,output { grid-area:1/1; display:grid; place-items:center; gap:.56em; transition:opacity .36s }
+#invitation,output { grid-area:1/1; display:grid; place-items:center; gap:.56em; transition:opacity .36s ease }
 #invitation { letter-spacing:.055em }
 #invitation svg { width:6.1em; height:1em; stroke-width:1.25; color:#ecc283 }
 .star { fill:currentColor; stroke:none }
@@ -54,48 +76,57 @@ button:active:not(#play) { transform:scale(.95) }
   header { left:max(4%,env(safe-area-inset-left)); right:max(4%,env(safe-area-inset-right)) }
 }
 @media(max-height:365px) { #invitation svg { display:none } output { display:flex; gap:.65em } }
-@media(prefers-reduced-motion:reduce) { #invitation,output { transition:none } }
-dialog { color:#39261a; width:min(92vw,29rem); max-height:84vh; max-height:84dvh; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; border:1px solid #c9a679; border-radius:18px; background:#fffbf2; padding:0 22px 22px; line-height:1.65 }
-dialog::backdrop { background:#160901a6 }
+dialog { color:var(--ink-surface); width:min(92vw,29rem); max-height:84vh; max-height:84dvh; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; border:1px solid var(--border-dialog); border-radius:var(--radius-lg); background:var(--surface); padding:0 22px 22px; line-height:1.65; box-shadow:0 24px 64px rgba(10,4,1,.52) }
+dialog[open] { animation:dialog-in .18s ease-out }
+dialog::backdrop { background:#160901ad }
+@keyframes dialog-in {
+  from { opacity:0; transform:translateY(6px) scale(.985) }
+  to { opacity:1; transform:translateY(0) scale(1) }
+}
 form,label { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:1rem }
-form { position:sticky; top:0; background:#fffbf2; padding:14px 0 10px; border-bottom:1px solid #d9cbbb }
-select { max-width:66%; font-size:1rem }
+form { position:sticky; top:0; z-index:1; background:rgba(255,251,242,.95); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); padding:14px 0 10px; border-bottom:1px solid var(--line-warm) }
+select { max-width:66%; font-size:1rem; background:#f6efe2; border:1px solid var(--line-warm); padding-inline:10px }
 #language { min-width:112px; white-space:nowrap }
 @media(max-width:600px) { #language { min-width:7.4rem } }
-.share-bar { margin:0 0 1rem }
-#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:#e7dcc7; font-weight:600 }
+.share-bar { position:relative; margin:0 0 1rem }
+#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:var(--accent); color:var(--surface); font-weight:600; box-shadow:0 2px 8px rgba(52,87,71,.24) }
 #share svg { width:20px; height:20px; flex:none }
-#shareStatus:not(:empty) { display:block; margin-top:6px; font-size:.92rem; color:#345747; font-weight:500 }
-#close { border-radius:50%; font-size:24px; line-height:1; width:46px }
+/* Non-shifting floating toast rendered in the dialog top layer. */
+#shareStatus { position:fixed; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); z-index:20; transform:translate(-50%,8px); opacity:0; pointer-events:none; width:max-content; max-width:min(88vw,24rem); padding:9px 16px; border-radius:999px; background:#21130ef5; color:#fff2d6; border:1px solid rgba(255,234,198,.25); box-shadow:0 8px 24px rgba(10,4,1,.4); font-size:.92rem; font-weight:500; text-align:center; overflow-wrap:anywhere; transition:opacity .2s ease, transform .2s ease }
+#shareStatus.visible { opacity:1; transform:translate(-50%,0) }
+#shareStatus:empty { display:none }
+#close { border-radius:50%; font-size:24px; line-height:1; width:46px; height:46px; padding:0; display:grid; place-items:center }
 #update { display:block; margin-top:12px }
 dialog strong { font-weight:700 }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
+h2 { margin:0; font-size:1.2rem; letter-spacing:.01em }
+h3 { margin:1.1rem 0 .25rem; font-size:1rem }
 p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-footer a,summary { color:#345747; cursor:pointer }
+#offline { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; margin-top:1rem; text-align:center; text-decoration:none; border:1px solid var(--line-warm); font-weight:500 }
+#offline small { color:var(--soft); font-size:.82rem; font-weight:400 }
+footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
+footer a,summary { color:var(--accent); cursor:pointer }
+footer a { text-underline-offset:3px }
 .more-apps { margin:.75rem 0 0 }
-#moreApps { display:inline-flex; align-items:center; min-height:44px }
+#moreApps { display:inline-flex; align-items:center; min-height:var(--tap-min) }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
 #update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
+#update { max-width:100%; padding:8px 14px; border-radius:var(--radius); background:var(--accent-soft); border:1px solid var(--line-warm); overflow-wrap:anywhere }
+#update:disabled { opacity:.6; cursor:wait }
+#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem; color:var(--soft) }
 #offline { overflow-wrap:anywhere }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
+#versions { margin-block:1rem; border-block:1px solid var(--line); overflow-wrap:anywhere }
 #versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
 #versions[open] { padding-bottom:10px }
 #versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
 .current-version { font-weight:600 }
 #pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line); flex-wrap:wrap }
 #pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft) }
+#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--accent-soft); border:1px solid var(--line-warm); text-decoration:none; padding:8px 12px; border-radius:var(--radius); min-width:48px; min-height:var(--tap-min); text-align:center; touch-action:manipulation; transition:background-color .16s ease, opacity .12s ease }
 #pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
 #pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
 #allVersions { width:100%; margin-top:4px; cursor:pointer }
@@ -103,8 +134,19 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
 /* Failure notices are outside the layout and never take a gesture. */
-#notice:not(:empty) { position:absolute; z-index:3; top:calc(env(safe-area-inset-top,0px) + var(--top-gap) + 49px); left:50%; transform:translateX(-50%); width:max-content; max-width:min(88vw,30rem); padding:7px 13px; border-radius:10px; background:#21130ef2; color:#fff2d6; font-size:14px; text-align:center; overflow-wrap:anywhere; pointer-events:none }
+#notice:not(:empty) { position:absolute; z-index:3; top:calc(env(safe-area-inset-top,0px) + var(--top-gap) + 52px); left:50%; transform:translateX(-50%); width:max-content; max-width:min(88vw,30rem); padding:8px 14px; border-radius:var(--radius); border:1px solid rgba(255,234,198,.22); background:#21130ef2; color:#fff2d6; box-shadow:0 8px 22px rgba(10,4,1,.42); font-size:14px; text-align:center; overflow-wrap:anywhere; pointer-events:none }
 #audioStatus,#cacheStatus { color:#81411c; font-weight:600 }
+/* Global error escape hatch. Stays hidden during normal use. */
+#fatal { position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:30; width:min(92vw,26rem); padding:14px 16px; border-radius:var(--radius-lg); background:var(--surface); color:var(--ink-surface); border:1px solid var(--border-dialog); box-shadow:0 16px 40px rgba(10,4,1,.55); font-size:.95rem; line-height:1.5 }
+#fatal[hidden] { display:none }
+#fatal p { margin:0 0 10px }
+.fatal-actions { display:flex; gap:8px; flex-wrap:wrap }
+.fatal-actions button { flex:1 1 8rem; min-height:var(--tap-min); padding:8px 12px; border:1px solid var(--line-warm) }
+#fatalReload { background:var(--accent); color:var(--surface); border-color:var(--accent); font-weight:600 }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
+  #invitation, output, #shareStatus { transition:none }
+}
 </style>
 </head>
 <body>
@@ -139,6 +181,13 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <output aria-live="polite" aria-atomic="true"><strong id="face"></strong><span id="wish"></span></output>
     </div>
   </main>
+  <aside id="fatal" role="alert" aria-live="assertive" hidden>
+    <p data-text="errorFallback">Something went wrong. Reload or reset settings.</p>
+    <div class="fatal-actions">
+      <button id="fatalReload" type="button" data-text="reloadPage">Reload</button>
+      <button id="fatalReset" type="button" data-text="resetSettings">Reset settings</button>
+    </div>
+  </aside>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
@@ -188,7 +237,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -237,7 +286,10 @@ const messages = {
     "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)",
     "share": "Share",
     "shareCopied": "Copied to clipboard.",
-    "shareFailed": "Unable to share or copy."
+    "shareFailed": "Unable to share or copy.",
+    "errorFallback": "Something went wrong. Reload or reset settings.",
+    "reloadPage": "Reload",
+    "resetSettings": "Reset settings"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -282,7 +334,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
     "share": "分享",
     "shareCopied": "已複製到剪貼簿。",
-    "shareFailed": "無法分享或複製。"
+    "shareFailed": "無法分享或複製。",
+    "errorFallback": "發生未預期的錯誤，可重新載入或重設設定。",
+    "reloadPage": "重新載入",
+    "resetSettings": "重設設定"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -327,7 +382,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）",
     "share": "分享",
     "shareCopied": "已复制到剪贴板。",
-    "shareFailed": "无法分享或复制。"
+    "shareFailed": "无法分享或复制。",
+    "errorFallback": "发生未预期的错误，可重新加载或重置设置。",
+    "reloadPage": "重新加载",
+    "resetSettings": "重置设置"
   },
   "ja": {
     "name": "日本語",
@@ -372,7 +430,10 @@ const messages = {
     "moreAppsLabel": "TaiOne のほかのアプリを見る（新しいタブで開く）",
     "share": "共有",
     "shareCopied": "クリップボードにコピーしました。",
-    "shareFailed": "共有またはコピーできませんでした。"
+    "shareFailed": "共有またはコピーできませんでした。",
+    "errorFallback": "予期しないエラーが発生しました。再読み込みか設定のリセットをお試しください。",
+    "reloadPage": "再読み込み",
+    "resetSettings": "設定をリセット"
   },
   "ko": {
     "name": "한국어",
@@ -417,7 +478,10 @@ const messages = {
     "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
     "share": "공유",
     "shareCopied": "클립보드에 복사했습니다.",
-    "shareFailed": "공유하거나 복사할 수 없습니다."
+    "shareFailed": "공유하거나 복사할 수 없습니다.",
+    "errorFallback": "예상치 못한 오류가 발생했습니다. 새로고침하거나 설정을 초기화하세요.",
+    "reloadPage": "새로고침",
+    "resetSettings": "설정 초기화"
   },
   "es": {
     "name": "Español",
@@ -462,7 +526,10 @@ const messages = {
     "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)",
     "share": "Compartir",
     "shareCopied": "Copiado al portapapeles.",
-    "shareFailed": "No se pudo compartir ni copiar."
+    "shareFailed": "No se pudo compartir ni copiar.",
+    "errorFallback": "Algo salió mal. Recarga la página o restablece los ajustes.",
+    "reloadPage": "Recargar",
+    "resetSettings": "Restablecer ajustes"
   },
   "pt": {
     "name": "Português",
@@ -507,7 +574,10 @@ const messages = {
     "moreAppsLabel": "Ver mais aplicativos de TaiOne (abre em uma nova aba)",
     "share": "Compartilhar",
     "shareCopied": "Copiado para a área de transferência.",
-    "shareFailed": "Não foi possível compartilhar ou copiar."
+    "shareFailed": "Não foi possível compartilhar ou copiar.",
+    "errorFallback": "Algo deu errado. Recarregue ou redefina as configurações.",
+    "reloadPage": "Recarregar",
+    "resetSettings": "Redefinir configurações"
   },
   "fr": {
     "name": "Français",
@@ -552,7 +622,10 @@ const messages = {
     "moreAppsLabel": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)",
     "share": "Partager",
     "shareCopied": "Copié dans le presse-papiers.",
-    "shareFailed": "Impossible de partager ou de copier."
+    "shareFailed": "Impossible de partager ou de copier.",
+    "errorFallback": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
+    "reloadPage": "Recharger",
+    "resetSettings": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -597,7 +670,10 @@ const messages = {
     "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)",
     "share": "Teilen",
     "shareCopied": "In die Zwischenablage kopiert.",
-    "shareFailed": "Teilen oder Kopieren nicht möglich."
+    "shareFailed": "Teilen oder Kopieren nicht möglich.",
+    "errorFallback": "Etwas ist schiefgelaufen. Neu laden oder Einstellungen zurücksetzen.",
+    "reloadPage": "Neu laden",
+    "resetSettings": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -642,7 +718,10 @@ const messages = {
     "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)",
     "share": "Condividi",
     "shareCopied": "Copiato negli appunti.",
-    "shareFailed": "Impossibile condividere o copiare."
+    "shareFailed": "Impossibile condividere o copiare.",
+    "errorFallback": "Si è verificato un errore. Ricarica o reimposta le impostazioni.",
+    "reloadPage": "Ricarica",
+    "resetSettings": "Reimposta"
   },
   "ru": {
     "name": "Русский",
@@ -687,7 +766,10 @@ const messages = {
     "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
     "share": "Поделиться",
     "shareCopied": "Скопировано в буфер обмена.",
-    "shareFailed": "Не удалось поделиться или скопировать."
+    "shareFailed": "Не удалось поделиться или скопировать.",
+    "errorFallback": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
+    "reloadPage": "Перезагрузить",
+    "resetSettings": "Сбросить настройки"
   },
   "tr": {
     "name": "Türkçe",
@@ -732,7 +814,10 @@ const messages = {
     "moreAppsLabel": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)",
     "share": "Paylaş",
     "shareCopied": "Panoya kopyalandı.",
-    "shareFailed": "Paylaşılamadı veya kopyalanamadı."
+    "shareFailed": "Paylaşılamadı veya kopyalanamadı.",
+    "errorFallback": "Bir sorun oluştu. Sayfayı yenileyin veya ayarları sıfırlayın.",
+    "reloadPage": "Yenile",
+    "resetSettings": "Ayarları sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -777,7 +862,10 @@ const messages = {
     "moreAppsLabel": "عرض تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
     "share": "مشاركة",
     "shareCopied": "تم النسخ إلى الحافظة.",
-    "shareFailed": "تعذّرت المشاركة أو النسخ."
+    "shareFailed": "تعذّرت المشاركة أو النسخ.",
+    "errorFallback": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط الإعدادات.",
+    "reloadPage": "إعادة التحميل",
+    "resetSettings": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -822,7 +910,10 @@ const messages = {
     "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
     "share": "साझा करें",
     "shareCopied": "क्लिपबोर्ड पर कॉपी हो गया।",
-    "shareFailed": "साझा या कॉपी नहीं हो सका।"
+    "shareFailed": "साझा या कॉपी नहीं हो सका।",
+    "errorFallback": "कुछ गलत हो गया। पुनः लोड करें या सेटिंग्स रीसेट करें।",
+    "reloadPage": "पुनः लोड करें",
+    "resetSettings": "सेटिंग्स रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -867,7 +958,10 @@ const messages = {
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
     "share": "শেয়ার করুন",
     "shareCopied": "ক্লিপবোর্ডে কপি হয়েছে।",
-    "shareFailed": "শেয়ার বা কপি করা যায়নি।"
+    "shareFailed": "শেয়ার বা কপি করা যায়নি।",
+    "errorFallback": "কিছু ভুল হয়েছে। পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
+    "reloadPage": "পুনরায় লোড",
+    "resetSettings": "সেটিংস রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -912,7 +1006,10 @@ const messages = {
     "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (buka di tab baru)",
     "share": "Bagikan",
     "shareCopied": "Disalin ke papan klip.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin."
+    "shareFailed": "Tidak dapat membagikan atau menyalin.",
+    "errorFallback": "Terjadi kesalahan. Muat ulang atau setel ulang pengaturan.",
+    "reloadPage": "Muat ulang",
+    "resetSettings": "Setel ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -957,7 +1054,10 @@ const messages = {
     "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)",
     "share": "Chia sẻ",
     "shareCopied": "Đã sao chép vào bộ nhớ tạm.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép."
+    "shareFailed": "Không thể chia sẻ hoặc sao chép.",
+    "errorFallback": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại cài đặt.",
+    "reloadPage": "Tải lại",
+    "resetSettings": "Đặt lại cài đặt"
   },
   "th": {
     "name": "ไทย",
@@ -1002,7 +1102,10 @@ const messages = {
     "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
     "share": "แชร์",
     "shareCopied": "คัดลอกลงคลิปบอร์ดแล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกได้"
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกได้",
+    "errorFallback": "เกิดข้อผิดพลาด ลองโหลดใหม่หรือรีเซ็ตการตั้งค่า",
+    "reloadPage": "โหลดใหม่",
+    "resetSettings": "รีเซ็ตการตั้งค่า"
   }
 };
 
@@ -1628,10 +1731,57 @@ if(typeof module!=='undefined') module.exports=createTopMesh;
 
 const el = id => document.getElementById(id);
 const storageKey = 'LuckyTop.language';
+const soundKey = 'LuckyTop.sound';
+const prefsKey = 'LuckyTop.prefs';
+const PREFS_SCHEMA = 1;
+const readStore = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const writeStore = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+const removeStore = key => { try { localStorage.removeItem(key); } catch {} };
+function readPrefs() {
+  const raw = readStore(prefsKey);
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    if (data && typeof data === 'object' && data.schemaVersion === PREFS_SCHEMA &&
+        (data.language === null || typeof data.language === 'string') &&
+        (data.sound === 'on' || data.sound === 'off')) return data;
+  } catch {}
+  return null;
+}
+function savePrefs() {
+  writeStore(prefsKey, JSON.stringify({
+    schemaVersion: PREFS_SCHEMA,
+    language: choice || null,
+    sound: enabled ? 'on' : 'off'
+  }));
+}
+
+let fatalShown = false;
+function showFatal(reason) {
+  if (fatalShown) return;
+  const text = String(reason?.message || reason || '');
+  if (/ResizeObserver loop|AbortError/i.test(text)) return;
+  const panel = el('fatal');
+  if (!panel) return;
+  fatalShown = true;
+  panel.hidden = false;
+}
+window.addEventListener('error', event => showFatal(event.error || event.message));
+window.addEventListener('unhandledrejection', event => showFatal(event.reason));
+el('fatalReload')?.addEventListener('click', () => history.go(0));
+el('fatalReset')?.addEventListener('click', () => {
+  removeStore(prefsKey);
+  removeStore(storageKey);
+  removeStore(soundKey);
+  history.go(0);
+});
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+const savedPrefs = readPrefs();
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'))
+  || matchLanguage(savedPrefs?.language)
+  || matchLanguage(readStore(storageKey));
 el('build').textContent=el('version').textContent=RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -1669,10 +1819,9 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  if (choice) writeStore(storageKey, choice);
+  else removeStore(storageKey);
+  savePrefs();
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -1685,8 +1834,7 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 const rotor=new TopMotion();
 const play=el('play'), studio=makeStudio(el('top'),el('walnut'));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let enabled=true;
-try {enabled=localStorage.getItem('LuckyTop.sound')!=='off';} catch {}
+let enabled = (savedPrefs?.sound ?? readStore(soundKey)) !== 'off';
 const sound=el('sound');
 sound.setAttribute('aria-pressed',String(enabled));
 
@@ -1778,7 +1926,8 @@ function stopSound() {
 }
 sound.onclick=()=>{
   enabled=!enabled;sound.setAttribute('aria-pressed',String(enabled));
-  try { localStorage.setItem('LuckyTop.sound',enabled?'on':'off'); } catch {}
+  writeStore(soundKey,enabled?'on':'off');
+  savePrefs();
   if(enabled) {
     if(audioReady()) tapSound(.55);
     if(rotor.moving) startSound();
@@ -1861,21 +2010,42 @@ play.addEventListener('lostpointercapture',()=>{gesture=null;});
 play.addEventListener('pointercancel',()=>{gesture=null;});
 play.addEventListener('click',e=>{if(e.detail===0 && !e.pointerType) spin(0);});
 document.addEventListener('keydown',e=>{
-  if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target===sound||e.target===el('help')) return;
+  if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.repeat) return;
+  if(e.key==='?') {
+    e.preventDefault();
+    setShareStatus(null);dialog.showModal();dialog.scrollTop=0;resume();
+    return;
+  }
+  if(e.target===sound||e.target===el('help')) return;
   if(['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key)) {
     e.preventDefault();
     spin(e.key==='ArrowLeft'?-36:e.key==='ArrowRight'?36:0);
   }
 });
-let shareTimer;
+let shareTimer, shareClearTimer;
 function setShareStatus(key) {
   const status = el('shareStatus');
   if (!status) return;
   clearTimeout(shareTimer);
-  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  clearTimeout(shareClearTimer);
+  if (!key) {
+    status.classList.remove('visible');
+    delete status.dataset.text;
+    status.textContent = '';
+    return;
+  }
   status.dataset.text = key;
   status.textContent = messages[document.documentElement.lang][key];
-  shareTimer = setTimeout(() => setShareStatus(null), 4000);
+  status.classList.add('visible');
+  shareTimer = setTimeout(() => {
+    status.classList.remove('visible');
+    shareClearTimer = setTimeout(() => {
+      if (!status.classList.contains('visible')) {
+        delete status.dataset.text;
+        status.textContent = '';
+      }
+    }, 240);
+  }, 1800);
 }
 if (el('share')) {
   el('share').onclick = async () => {

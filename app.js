@@ -2,10 +2,57 @@
 
 const el = id => document.getElementById(id);
 const storageKey = 'LuckyTop.language';
+const soundKey = 'LuckyTop.sound';
+const prefsKey = 'LuckyTop.prefs';
+const PREFS_SCHEMA = 1;
+const readStore = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const writeStore = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+const removeStore = key => { try { localStorage.removeItem(key); } catch {} };
+function readPrefs() {
+  const raw = readStore(prefsKey);
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    if (data && typeof data === 'object' && data.schemaVersion === PREFS_SCHEMA &&
+        (data.language === null || typeof data.language === 'string') &&
+        (data.sound === 'on' || data.sound === 'off')) return data;
+  } catch {}
+  return null;
+}
+function savePrefs() {
+  writeStore(prefsKey, JSON.stringify({
+    schemaVersion: PREFS_SCHEMA,
+    language: choice || null,
+    sound: enabled ? 'on' : 'off'
+  }));
+}
+
+let fatalShown = false;
+function showFatal(reason) {
+  if (fatalShown) return;
+  const text = String(reason?.message || reason || '');
+  if (/ResizeObserver loop|AbortError/i.test(text)) return;
+  const panel = el('fatal');
+  if (!panel) return;
+  fatalShown = true;
+  panel.hidden = false;
+}
+window.addEventListener('error', event => showFatal(event.error || event.message));
+window.addEventListener('unhandledrejection', event => showFatal(event.reason));
+el('fatalReload')?.addEventListener('click', () => history.go(0));
+el('fatalReset')?.addEventListener('click', () => {
+  removeStore(prefsKey);
+  removeStore(storageKey);
+  removeStore(soundKey);
+  history.go(0);
+});
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+const savedPrefs = readPrefs();
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'))
+  || matchLanguage(savedPrefs?.language)
+  || matchLanguage(readStore(storageKey));
 el('build').textContent=el('version').textContent=RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -43,10 +90,9 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  if (choice) writeStore(storageKey, choice);
+  else removeStore(storageKey);
+  savePrefs();
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -59,8 +105,7 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 const rotor=new TopMotion();
 const play=el('play'), studio=makeStudio(el('top'),el('walnut'));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let enabled=true;
-try {enabled=localStorage.getItem('LuckyTop.sound')!=='off';} catch {}
+let enabled = (savedPrefs?.sound ?? readStore(soundKey)) !== 'off';
 const sound=el('sound');
 sound.setAttribute('aria-pressed',String(enabled));
 
@@ -152,7 +197,8 @@ function stopSound() {
 }
 sound.onclick=()=>{
   enabled=!enabled;sound.setAttribute('aria-pressed',String(enabled));
-  try { localStorage.setItem('LuckyTop.sound',enabled?'on':'off'); } catch {}
+  writeStore(soundKey,enabled?'on':'off');
+  savePrefs();
   if(enabled) {
     if(audioReady()) tapSound(.55);
     if(rotor.moving) startSound();
@@ -235,21 +281,42 @@ play.addEventListener('lostpointercapture',()=>{gesture=null;});
 play.addEventListener('pointercancel',()=>{gesture=null;});
 play.addEventListener('click',e=>{if(e.detail===0 && !e.pointerType) spin(0);});
 document.addEventListener('keydown',e=>{
-  if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target===sound||e.target===el('help')) return;
+  if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.repeat) return;
+  if(e.key==='?') {
+    e.preventDefault();
+    setShareStatus(null);dialog.showModal();dialog.scrollTop=0;resume();
+    return;
+  }
+  if(e.target===sound||e.target===el('help')) return;
   if(['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key)) {
     e.preventDefault();
     spin(e.key==='ArrowLeft'?-36:e.key==='ArrowRight'?36:0);
   }
 });
-let shareTimer;
+let shareTimer, shareClearTimer;
 function setShareStatus(key) {
   const status = el('shareStatus');
   if (!status) return;
   clearTimeout(shareTimer);
-  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  clearTimeout(shareClearTimer);
+  if (!key) {
+    status.classList.remove('visible');
+    delete status.dataset.text;
+    status.textContent = '';
+    return;
+  }
   status.dataset.text = key;
   status.textContent = messages[document.documentElement.lang][key];
-  shareTimer = setTimeout(() => setShareStatus(null), 4000);
+  status.classList.add('visible');
+  shareTimer = setTimeout(() => {
+    status.classList.remove('visible');
+    shareClearTimer = setTimeout(() => {
+      if (!status.classList.contains('visible')) {
+        delete status.dataset.text;
+        status.textContent = '';
+      }
+    }, 240);
+  }, 1800);
 }
 if (el('share')) {
   el('share').onclick = async () => {

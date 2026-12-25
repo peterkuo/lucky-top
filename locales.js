@@ -44,7 +44,10 @@ const messages = {
     "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)",
     "share": "Share",
     "shareCopied": "Copied to clipboard.",
-    "shareFailed": "Unable to share or copy."
+    "shareFailed": "Unable to share or copy.",
+    "errorFallback": "Something went wrong. Reload or reset settings.",
+    "reloadPage": "Reload",
+    "resetSettings": "Reset settings"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -89,7 +92,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
     "share": "分享",
     "shareCopied": "已複製到剪貼簿。",
-    "shareFailed": "無法分享或複製。"
+    "shareFailed": "無法分享或複製。",
+    "errorFallback": "發生未預期的錯誤，可重新載入或重設設定。",
+    "reloadPage": "重新載入",
+    "resetSettings": "重設設定"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -134,7 +140,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）",
     "share": "分享",
     "shareCopied": "已复制到剪贴板。",
-    "shareFailed": "无法分享或复制。"
+    "shareFailed": "无法分享或复制。",
+    "errorFallback": "发生未预期的错误，可重新加载或重置设置。",
+    "reloadPage": "重新加载",
+    "resetSettings": "重置设置"
   },
   "ja": {
     "name": "日本語",
@@ -179,7 +188,10 @@ const messages = {
     "moreAppsLabel": "TaiOne のほかのアプリを見る（新しいタブで開く）",
     "share": "共有",
     "shareCopied": "クリップボードにコピーしました。",
-    "shareFailed": "共有またはコピーできませんでした。"
+    "shareFailed": "共有またはコピーできませんでした。",
+    "errorFallback": "予期しないエラーが発生しました。再読み込みか設定のリセットをお試しください。",
+    "reloadPage": "再読み込み",
+    "resetSettings": "設定をリセット"
   },
   "ko": {
     "name": "한국어",
@@ -224,7 +236,10 @@ const messages = {
     "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
     "share": "공유",
     "shareCopied": "클립보드에 복사했습니다.",
-    "shareFailed": "공유하거나 복사할 수 없습니다."
+    "shareFailed": "공유하거나 복사할 수 없습니다.",
+    "errorFallback": "예상치 못한 오류가 발생했습니다. 새로고침하거나 설정을 초기화하세요.",
+    "reloadPage": "새로고침",
+    "resetSettings": "설정 초기화"
   },
   "es": {
     "name": "Español",
@@ -269,7 +284,10 @@ const messages = {
     "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)",
     "share": "Compartir",
     "shareCopied": "Copiado al portapapeles.",
-    "shareFailed": "No se pudo compartir ni copiar."
+    "shareFailed": "No se pudo compartir ni copiar.",
+    "errorFallback": "Algo salió mal. Recarga la página o restablece los ajustes.",
+    "reloadPage": "Recargar",
+    "resetSettings": "Restablecer ajustes"
   },
   "pt": {
     "name": "Português",
@@ -314,7 +332,10 @@ const messages = {
     "moreAppsLabel": "Ver mais aplicativos de TaiOne (abre em uma nova aba)",
     "share": "Compartilhar",
     "shareCopied": "Copiado para a área de transferência.",
-    "shareFailed": "Não foi possível compartilhar ou copiar."
+    "shareFailed": "Não foi possível compartilhar ou copiar.",
+    "errorFallback": "Algo deu errado. Recarregue ou redefina as configurações.",
+    "reloadPage": "Recarregar",
+    "resetSettings": "Redefinir configurações"
   },
   "fr": {
     "name": "Français",
@@ -359,7 +380,10 @@ const messages = {
     "moreAppsLabel": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)",
     "share": "Partager",
     "shareCopied": "Copié dans le presse-papiers.",
-    "shareFailed": "Impossible de partager ou de copier."
+    "shareFailed": "Impossible de partager ou de copier.",
+    "errorFallback": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
+    "reloadPage": "Recharger",
+    "resetSettings": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -404,7 +428,10 @@ const messages = {
     "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)",
     "share": "Teilen",
     "shareCopied": "In die Zwischenablage kopiert.",
-    "shareFailed": "Teilen oder Kopieren nicht möglich."
+    "shareFailed": "Teilen oder Kopieren nicht möglich.",
+    "errorFallback": "Etwas ist schiefgelaufen. Neu laden oder Einstellungen zurücksetzen.",
+    "reloadPage": "Neu laden",
+    "resetSettings": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -449,7 +476,10 @@ const messages = {
     "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)",
     "share": "Condividi",
     "shareCopied": "Copiato negli appunti.",
-    "shareFailed": "Impossibile condividere o copiare."
+    "shareFailed": "Impossibile condividere o copiare.",
+    "errorFallback": "Si è verificato un errore. Ricarica o reimposta le impostazioni.",
+    "reloadPage": "Ricarica",
+    "resetSettings": "Reimposta"
   },
   "ru": {
     "name": "Русский",
@@ -494,7 +524,10 @@ const messages = {
     "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
     "share": "Поделиться",
     "shareCopied": "Скопировано в буфер обмена.",
-    "shareFailed": "Не удалось поделиться или скопировать."
+    "shareFailed": "Не удалось поделиться или скопировать.",
+    "errorFallback": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
+    "reloadPage": "Перезагрузить",
+    "resetSettings": "Сбросить настройки"
   },
   "tr": {
     "name": "Türkçe",
@@ -539,7 +572,10 @@ const messages = {
     "moreAppsLabel": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)",
     "share": "Paylaş",
     "shareCopied": "Panoya kopyalandı.",
-    "shareFailed": "Paylaşılamadı veya kopyalanamadı."
+    "shareFailed": "Paylaşılamadı veya kopyalanamadı.",
+    "errorFallback": "Bir sorun oluştu. Sayfayı yenileyin veya ayarları sıfırlayın.",
+    "reloadPage": "Yenile",
+    "resetSettings": "Ayarları sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -584,7 +620,10 @@ const messages = {
     "moreAppsLabel": "عرض تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
     "share": "مشاركة",
     "shareCopied": "تم النسخ إلى الحافظة.",
-    "shareFailed": "تعذّرت المشاركة أو النسخ."
+    "shareFailed": "تعذّرت المشاركة أو النسخ.",
+    "errorFallback": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط الإعدادات.",
+    "reloadPage": "إعادة التحميل",
+    "resetSettings": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -629,7 +668,10 @@ const messages = {
     "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
     "share": "साझा करें",
     "shareCopied": "क्लिपबोर्ड पर कॉपी हो गया।",
-    "shareFailed": "साझा या कॉपी नहीं हो सका।"
+    "shareFailed": "साझा या कॉपी नहीं हो सका।",
+    "errorFallback": "कुछ गलत हो गया। पुनः लोड करें या सेटिंग्स रीसेट करें।",
+    "reloadPage": "पुनः लोड करें",
+    "resetSettings": "सेटिंग्स रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -674,7 +716,10 @@ const messages = {
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
     "share": "শেয়ার করুন",
     "shareCopied": "ক্লিপবোর্ডে কপি হয়েছে।",
-    "shareFailed": "শেয়ার বা কপি করা যায়নি।"
+    "shareFailed": "শেয়ার বা কপি করা যায়নি।",
+    "errorFallback": "কিছু ভুল হয়েছে। পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
+    "reloadPage": "পুনরায় লোড",
+    "resetSettings": "সেটিংস রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -719,7 +764,10 @@ const messages = {
     "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (buka di tab baru)",
     "share": "Bagikan",
     "shareCopied": "Disalin ke papan klip.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin."
+    "shareFailed": "Tidak dapat membagikan atau menyalin.",
+    "errorFallback": "Terjadi kesalahan. Muat ulang atau setel ulang pengaturan.",
+    "reloadPage": "Muat ulang",
+    "resetSettings": "Setel ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -764,7 +812,10 @@ const messages = {
     "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)",
     "share": "Chia sẻ",
     "shareCopied": "Đã sao chép vào bộ nhớ tạm.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép."
+    "shareFailed": "Không thể chia sẻ hoặc sao chép.",
+    "errorFallback": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại cài đặt.",
+    "reloadPage": "Tải lại",
+    "resetSettings": "Đặt lại cài đặt"
   },
   "th": {
     "name": "ไทย",
@@ -809,7 +860,10 @@ const messages = {
     "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
     "share": "แชร์",
     "shareCopied": "คัดลอกลงคลิปบอร์ดแล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกได้"
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกได้",
+    "errorFallback": "เกิดข้อผิดพลาด ลองโหลดใหม่หรือรีเซ็ตการตั้งค่า",
+    "reloadPage": "โหลดใหม่",
+    "resetSettings": "รีเซ็ตการตั้งค่า"
   }
 };
 

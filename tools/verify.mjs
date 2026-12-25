@@ -371,3 +371,25 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.throws(()=>fixedHTML(html+'<a href="https://example.org/">x</a>',version,license));
   assert.throws(()=>fixedHTML(html+'<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">dup</a>',version,license));
 });
+
+test('R2 tokens, Open Graph, defensive error/prefs handling, shortcuts and CI', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  for (const tag of ['property="og:type" content="website"', 'property="og:title"', 'property="og:description"']) {
+    assert.ok(html.includes(tag), tag);
+  }
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min: 44px']) {
+    assert.ok(css.includes(token), token);
+  }
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(js, /PREFS_SCHEMA\s*=\s*1/);
+  assert.match(js, /schemaVersion/);
+  assert.match(js, /addEventListener\('error'/);
+  assert.match(js, /addEventListener\('unhandledrejection'/);
+  assert.match(js, /e\.key\s*===\s*'\?'/);
+  assert.match(js, /1800/);
+  assert.ok(existsSync('.github/workflows/verify.yml'));
+  const ci = read('.github/workflows/verify.yml');
+  assert.ok(ci.includes('tools/verify.mjs') && ci.includes('tools/top.test.mjs'));
+});

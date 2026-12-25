@@ -9,6 +9,11 @@
   <title>Lucky Spinning Top · 3D Fortune-Telling Spinning Top</title>
   <meta name="apple-mobile-web-app-title" content="Lucky Spinning Top">
   <!-- web:head -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lucky Spinning Top · 3D Fortune-Telling Spinning Top">
+  <meta property="og:description" content="LuckyTop · 3D Fortune-Telling Spinning Top — flick a brass spinning top and discover a small wish for your day.">
+  <meta property="og:url" content="https://peterkuo.github.io/lucky-top/">
+  <meta property="og:image" content="https://peterkuo.github.io/lucky-top/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/lucky-top/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/lucky-top/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/lucky-top/?lang=en">
@@ -75,6 +80,13 @@
       <output aria-live="polite" aria-atomic="true"><strong id="face"></strong><span id="wish"></span></output>
     </div>
   </main>
+  <aside id="fatal" role="alert" aria-live="assertive" hidden>
+    <p data-text="errorFallback">Something went wrong. Reload or reset settings.</p>
+    <div class="fatal-actions">
+      <button id="fatalReload" type="button" data-text="reloadPage">Reload</button>
+      <button id="fatalReset" type="button" data-text="resetSettings">Reset settings</button>
+    </div>
+  </aside>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
