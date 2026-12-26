@@ -25,7 +25,7 @@
   --radius: 12px;
   --radius-lg: 18px;
   --tap-min: 44px;
-  --top-gap: 40px;
+  --top-gap: 20px;
   font: 100%/1.5 system-ui,sans-serif;
   background: var(--bg);
   color: var(--ink)
@@ -33,10 +33,10 @@
 * { box-sizing:border-box }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(16px,3svh,36px) }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 14px }
 }
 body { margin:0; overflow:hidden }
 main { position:relative; isolation:isolate; width:100%; height:100vh; height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
@@ -51,7 +51,9 @@ svg { width:25px; height:25px; stroke:currentColor; stroke-width:1.6; stroke-lin
 #sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves { display:none }
 @media (hover:hover) {
   header button:hover { background:#fff2d61f }
-  #share:hover { background:var(--accent-hover) }
+  #share:hover { background:#e4d9c4 }
+  #share.has-result:hover { background:var(--accent-hover) }
+  #shareResult:hover { background:rgba(52,87,71,.9); border-color:rgba(255,234,198,.68) }
   #offline:hover,#update:hover,#close:hover,#pastVersions a:hover,#allVersions:hover,#fatal button:hover { background:#e4d9c4 }
 }
 button:active:not(#play),#offline:active { transform:scale(.97) }
@@ -59,23 +61,30 @@ button:active:not(#play),#offline:active { transform:scale(.97) }
 #play { position:absolute; inset:0; width:100%; height:100%; padding:0; background:none; touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent; border-radius:0 }
 #play:active { cursor:grabbing }
 #play:focus-visible { outline-offset:-6px }
-#caption { position:absolute; pointer-events:none; inset-inline:6%; bottom:max(4%,env(safe-area-inset-bottom)); height:22%; display:grid; place-items:center; text-align:center; font-family:Georgia,'Songti TC','Noto Serif TC','Yu Mincho',serif; font-size:clamp(18px,2.5vmin,26px); line-height:1.52; color:#ffebcd; text-shadow:0 2px 8px #1b0901 }
-#invitation,output { grid-area:1/1; display:grid; place-items:center; gap:.56em; transition:opacity .36s ease }
+#caption { position:absolute; pointer-events:none; inset-inline:6%; bottom:max(3%,env(safe-area-inset-bottom)); height:25%; display:grid; place-items:center; text-align:center; font-family:Georgia,'Songti TC','Noto Serif TC','Yu Mincho',serif; font-size:clamp(18px,2.5vmin,26px); line-height:1.48; color:#ffebcd; text-shadow:0 2px 8px #1b0901 }
+#invitation,.result-box,#brakeHint { grid-area:1/1; display:grid; place-items:center; gap:.48em; transition:opacity .36s ease }
+output { display:grid; place-items:center; gap:.38em }
 #invitation { letter-spacing:.055em }
 #invitation svg { width:6.1em; height:1em; stroke-width:1.25; color:#ecc283 }
 .star { fill:currentColor; stroke:none }
-#caption:not(.ready) #invitation,#caption:not(.result) output { opacity:0 }
-#face { font-size:1.64em; line-height:1.2; font-weight:500; color:#ffd990 }
+#caption:not(.ready) #invitation,#caption:not(.result) .result-box,#caption:not(.braking) #brakeHint { opacity:0 }
+#brakeHint { font-family:system-ui,sans-serif; font-size:14px; letter-spacing:.06em; padding:6px 14px; border-radius:999px; background:rgba(33,19,14,.74); border:1px solid rgba(255,234,198,.24); color:#f6dfb8; text-shadow:none }
+#shareResult { pointer-events:auto; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:var(--tap-min); padding:8px 18px; margin-top:2px; border-radius:999px; background:rgba(35,19,14,.74); color:#ffeac6; border:1px solid rgba(236,194,131,.48); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); font-family:system-ui,sans-serif; font-size:14px; font-weight:500; letter-spacing:.04em; text-shadow:none; box-shadow:0 4px 16px rgba(10,4,1,.42) }
+#shareResult[hidden] { display:none }
+#shareResult svg { width:17px; height:17px; flex:none }
+#face { font-size:1.56em; line-height:1.18; font-weight:500; color:#ffd990 }
 #caption:lang(zh),#caption:lang(ja) { letter-spacing:.12em }
 #invitation:lang(zh) { letter-spacing:.2em }
 #invitation:lang(ar) { letter-spacing:normal }
 @media(max-height:520px) {
-  #caption { font-size:16px; bottom:max(2%,env(safe-area-inset-bottom)); height:19% }
-  #invitation,output { gap:3px }
-  #face { font-size:1.35em }
+  #caption { font-size:16px; bottom:max(2%,env(safe-area-inset-bottom)); height:22% }
+  #invitation,.result-box { gap:4px }
+  output { gap:2px }
+  #face { font-size:1.32em }
+  #shareResult { min-height:var(--tap-min); padding:6px 14px; font-size:13px }
   header { left:max(4%,env(safe-area-inset-left)); right:max(4%,env(safe-area-inset-right)) }
 }
-@media(max-height:365px) { #invitation svg { display:none } output { display:flex; gap:.65em } }
+@media(max-height:365px) { #invitation svg { display:none } .result-box { display:flex; align-items:center; gap:.75em; flex-wrap:wrap; justify-content:center } output { display:flex; align-items:baseline; gap:.55em } }
 dialog { color:var(--ink-surface); width:min(92vw,29rem); max-height:84vh; max-height:84dvh; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; border:1px solid var(--border-dialog); border-radius:var(--radius-lg); background:var(--surface); padding:0 22px 22px; line-height:1.65; box-shadow:0 24px 64px rgba(10,4,1,.52) }
 dialog[open] { animation:dialog-in .18s ease-out }
 dialog::backdrop { background:#160901ad }
@@ -89,12 +98,14 @@ select { max-width:66%; font-size:1rem; background:#f6efe2; border:1px solid var
 #language { min-width:112px; white-space:nowrap }
 @media(max-width:600px) { #language { min-width:7.4rem } }
 .share-bar { position:relative; margin:0 0 1rem }
-#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:var(--accent); color:var(--surface); font-weight:600; box-shadow:0 2px 8px rgba(52,87,71,.24) }
+#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:var(--accent-soft); color:var(--ink-surface); border:1px solid var(--line-warm); font-weight:600 }
+#share.has-result { background:var(--accent); color:var(--surface); border-color:var(--accent); box-shadow:0 2px 8px rgba(52,87,71,.24) }
 #share svg { width:20px; height:20px; flex:none }
-/* Non-shifting floating toast rendered in the dialog top layer. */
-#shareStatus { position:fixed; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); z-index:20; transform:translate(-50%,8px); opacity:0; pointer-events:none; width:max-content; max-width:min(88vw,24rem); padding:9px 16px; border-radius:999px; background:#21130ef5; color:#fff2d6; border:1px solid rgba(255,234,198,.25); box-shadow:0 8px 24px rgba(10,4,1,.4); font-size:.92rem; font-weight:500; text-align:center; overflow-wrap:anywhere; transition:opacity .2s ease, transform .2s ease }
-#shareStatus.visible { opacity:1; transform:translate(-50%,0) }
-#shareStatus:empty { display:none }
+/* Non-shifting floating toast rendered in both dialog top layer and main viewport. */
+#shareStatus,#toast { position:fixed; inset:auto auto max(20px,env(safe-area-inset-bottom)) 50%; margin:0; z-index:20; transform:translate(-50%,8px); opacity:0; pointer-events:none; width:max-content; max-width:min(88vw,24rem); padding:9px 16px; border-radius:999px; background:#21130ef5; color:#fff2d6; border:1px solid rgba(255,234,198,.25); box-shadow:0 8px 24px rgba(10,4,1,.4); font-size:.92rem; font-weight:500; text-align:center; overflow-wrap:anywhere; transition:opacity .2s ease, transform .2s ease }
+#toast { z-index:40 }
+#shareStatus.visible,#toast.visible { opacity:1; transform:translate(-50%,0) }
+#shareStatus:empty,#toast:empty { display:none }
 #close { border-radius:50%; font-size:24px; line-height:1; width:46px; height:46px; padding:0; display:grid; place-items:center }
 #update { display:block; margin-top:12px }
 dialog strong { font-weight:700 }
@@ -116,7 +127,10 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem; color:var(--soft) }
 #offline { overflow-wrap:anywhere }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
+/* Keep offline, update, install and release history folded inside Help. */
+#offlineTools { margin-block:1rem; border-top:1px solid var(--line); overflow-wrap:anywhere }
+#offlineTools > summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#offlineTools[open] { padding-bottom:4px }
 #versions { margin-block:1rem; border-block:1px solid var(--line); overflow-wrap:anywhere }
 #versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
 #versions[open] { padding-bottom:10px }
@@ -145,7 +159,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #fatalReload { background:var(--accent); color:var(--surface); border-color:var(--accent); font-weight:600 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
-  #invitation, output, #shareStatus { transition:none }
+  #invitation, .result-box, #brakeHint, #shareStatus, #toast { transition:none }
 }
 </style>
 </head>
@@ -178,8 +192,18 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
         </svg>
         <span data-text="flick"></span>
       </div>
-      <output aria-live="polite" aria-atomic="true"><strong id="face"></strong><span id="wish"></span></output>
+      <div id="brakeHint" aria-hidden="true"></div>
+      <div class="result-box">
+        <output aria-live="polite" aria-atomic="true"><strong id="face"></strong><span id="wish"></span></output>
+        <button id="shareResult" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15V4m0 0-4 4m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+          <span data-text="shareResult">Share this wish</span>
+        </button>
+      </div>
     </div>
+    <div id="toast" popover="manual" role="status" aria-live="polite"></div>
   </main>
   <aside id="fatal" role="alert" aria-live="assertive" hidden>
     <p data-text="errorFallback">Something went wrong. Reload or reset settings.</p>
@@ -237,7 +261,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v006';
+const RELEASE = 'v007';
 </script>
 <script>
 'use strict';
@@ -289,7 +313,9 @@ const messages = {
     "shareFailed": "Unable to share or copy.",
     "errorFallback": "Something went wrong. Reload or reset settings.",
     "reloadPage": "Reload",
-    "resetSettings": "Reset settings"
+    "resetSettings": "Reset settings",
+    "shareResult": "Share this wish",
+    "offlineTools": "Offline, install & versions"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -337,7 +363,9 @@ const messages = {
     "shareFailed": "無法分享或複製。",
     "errorFallback": "發生未預期的錯誤，可重新載入或重設設定。",
     "reloadPage": "重新載入",
-    "resetSettings": "重設設定"
+    "resetSettings": "重設設定",
+    "shareResult": "分享此籤",
+    "offlineTools": "離線保存、安裝與版本"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -385,7 +413,9 @@ const messages = {
     "shareFailed": "无法分享或复制。",
     "errorFallback": "发生未预期的错误，可重新加载或重置设置。",
     "reloadPage": "重新加载",
-    "resetSettings": "重置设置"
+    "resetSettings": "重置设置",
+    "shareResult": "分享此签",
+    "offlineTools": "离线保存、安装与版本"
   },
   "ja": {
     "name": "日本語",
@@ -433,7 +463,9 @@ const messages = {
     "shareFailed": "共有またはコピーできませんでした。",
     "errorFallback": "予期しないエラーが発生しました。再読み込みか設定のリセットをお試しください。",
     "reloadPage": "再読み込み",
-    "resetSettings": "設定をリセット"
+    "resetSettings": "設定をリセット",
+    "shareResult": "この結果を共有",
+    "offlineTools": "オフライン・インストール・履歴"
   },
   "ko": {
     "name": "한국어",
@@ -481,7 +513,9 @@ const messages = {
     "shareFailed": "공유하거나 복사할 수 없습니다.",
     "errorFallback": "예상치 못한 오류가 발생했습니다. 새로고침하거나 설정을 초기화하세요.",
     "reloadPage": "새로고침",
-    "resetSettings": "설정 초기화"
+    "resetSettings": "설정 초기화",
+    "shareResult": "이 결과 공유",
+    "offlineTools": "오프라인·설치·버전"
   },
   "es": {
     "name": "Español",
@@ -529,7 +563,9 @@ const messages = {
     "shareFailed": "No se pudo compartir ni copiar.",
     "errorFallback": "Algo salió mal. Recarga la página o restablece los ajustes.",
     "reloadPage": "Recargar",
-    "resetSettings": "Restablecer ajustes"
+    "resetSettings": "Restablecer ajustes",
+    "shareResult": "Compartir este deseo",
+    "offlineTools": "Sin conexión, instalación y versiones"
   },
   "pt": {
     "name": "Português",
@@ -577,7 +613,9 @@ const messages = {
     "shareFailed": "Não foi possível compartilhar ou copiar.",
     "errorFallback": "Algo deu errado. Recarregue ou redefina as configurações.",
     "reloadPage": "Recarregar",
-    "resetSettings": "Redefinir configurações"
+    "resetSettings": "Redefinir configurações",
+    "shareResult": "Compartilhar este desejo",
+    "offlineTools": "Offline, instalação e versões"
   },
   "fr": {
     "name": "Français",
@@ -625,7 +663,9 @@ const messages = {
     "shareFailed": "Impossible de partager ou de copier.",
     "errorFallback": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
     "reloadPage": "Recharger",
-    "resetSettings": "Réinitialiser"
+    "resetSettings": "Réinitialiser",
+    "shareResult": "Partager ce vœu",
+    "offlineTools": "Hors ligne, installation et versions"
   },
   "de": {
     "name": "Deutsch",
@@ -673,7 +713,9 @@ const messages = {
     "shareFailed": "Teilen oder Kopieren nicht möglich.",
     "errorFallback": "Etwas ist schiefgelaufen. Neu laden oder Einstellungen zurücksetzen.",
     "reloadPage": "Neu laden",
-    "resetSettings": "Zurücksetzen"
+    "resetSettings": "Zurücksetzen",
+    "shareResult": "Wunsch teilen",
+    "offlineTools": "Offline, Installation & Versionen"
   },
   "it": {
     "name": "Italiano",
@@ -721,7 +763,9 @@ const messages = {
     "shareFailed": "Impossibile condividere o copiare.",
     "errorFallback": "Si è verificato un errore. Ricarica o reimposta le impostazioni.",
     "reloadPage": "Ricarica",
-    "resetSettings": "Reimposta"
+    "resetSettings": "Reimposta",
+    "shareResult": "Condividi questo augurio",
+    "offlineTools": "Offline, installazione e versioni"
   },
   "ru": {
     "name": "Русский",
@@ -769,7 +813,9 @@ const messages = {
     "shareFailed": "Не удалось поделиться или скопировать.",
     "errorFallback": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
     "reloadPage": "Перезагрузить",
-    "resetSettings": "Сбросить настройки"
+    "resetSettings": "Сбросить настройки",
+    "shareResult": "Поделиться пожеланием",
+    "offlineTools": "Офлайн, установка и версии"
   },
   "tr": {
     "name": "Türkçe",
@@ -817,7 +863,9 @@ const messages = {
     "shareFailed": "Paylaşılamadı veya kopyalanamadı.",
     "errorFallback": "Bir sorun oluştu. Sayfayı yenileyin veya ayarları sıfırlayın.",
     "reloadPage": "Yenile",
-    "resetSettings": "Ayarları sıfırla"
+    "resetSettings": "Ayarları sıfırla",
+    "shareResult": "Bu dileği paylaş",
+    "offlineTools": "Çevrimdışı, kurulum ve sürümler"
   },
   "ar": {
     "name": "العربية",
@@ -865,7 +913,9 @@ const messages = {
     "shareFailed": "تعذّرت المشاركة أو النسخ.",
     "errorFallback": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط الإعدادات.",
     "reloadPage": "إعادة التحميل",
-    "resetSettings": "إعادة الضبط"
+    "resetSettings": "إعادة الضبط",
+    "shareResult": "مشاركة هذه الأمنية",
+    "offlineTools": "دون اتصال والتثبيت والإصدارات"
   },
   "hi": {
     "name": "हिन्दी",
@@ -913,7 +963,9 @@ const messages = {
     "shareFailed": "साझा या कॉपी नहीं हो सका।",
     "errorFallback": "कुछ गलत हो गया। पुनः लोड करें या सेटिंग्स रीसेट करें।",
     "reloadPage": "पुनः लोड करें",
-    "resetSettings": "सेटिंग्स रीसेट करें"
+    "resetSettings": "सेटिंग्स रीसेट करें",
+    "shareResult": "यह शुभकामना साझा करें",
+    "offlineTools": "ऑफ़लाइन, इंस्टॉल और संस्करण"
   },
   "bn": {
     "name": "বাংলা",
@@ -961,7 +1013,9 @@ const messages = {
     "shareFailed": "শেয়ার বা কপি করা যায়নি।",
     "errorFallback": "কিছু ভুল হয়েছে। পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
     "reloadPage": "পুনরায় লোড",
-    "resetSettings": "সেটিংস রিসেট"
+    "resetSettings": "সেটিংস রিসেট",
+    "shareResult": "এই শুভেচ্ছা শেয়ার করুন",
+    "offlineTools": "অফলাইন, ইনস্টল ও সংস্করণ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1009,7 +1063,9 @@ const messages = {
     "shareFailed": "Tidak dapat membagikan atau menyalin.",
     "errorFallback": "Terjadi kesalahan. Muat ulang atau setel ulang pengaturan.",
     "reloadPage": "Muat ulang",
-    "resetSettings": "Setel ulang"
+    "resetSettings": "Setel ulang",
+    "shareResult": "Bagikan harapan ini",
+    "offlineTools": "Offline, pasang & versi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1057,7 +1113,9 @@ const messages = {
     "shareFailed": "Không thể chia sẻ hoặc sao chép.",
     "errorFallback": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại cài đặt.",
     "reloadPage": "Tải lại",
-    "resetSettings": "Đặt lại cài đặt"
+    "resetSettings": "Đặt lại cài đặt",
+    "shareResult": "Chia sẻ lời chúc này",
+    "offlineTools": "Ngoại tuyến, cài đặt & phiên bản"
   },
   "th": {
     "name": "ไทย",
@@ -1105,7 +1163,9 @@ const messages = {
     "shareFailed": "ไม่สามารถแชร์หรือคัดลอกได้",
     "errorFallback": "เกิดข้อผิดพลาด ลองโหลดใหม่หรือรีเซ็ตการตั้งค่า",
     "reloadPage": "โหลดใหม่",
-    "resetSettings": "รีเซ็ตการตั้งค่า"
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "shareResult": "แชร์คำอวยพรนี้",
+    "offlineTools": "ออฟไลน์ ติดตั้ง และเวอร์ชัน"
   }
 };
 
@@ -1937,11 +1997,16 @@ sound.onclick=()=>{
   }
 };
 function present() {
-  const t=messages[document.documentElement.lang],rest=rotor.mode==='rest';
+  const t=messages[document.documentElement.lang],rest=rotor.mode==='rest',braking=rotor.moving&&rotor.brake;
   play.setAttribute('aria-label',rotor.moving?t.stop:t.flick);
-  el('caption').className=rest?'result':rotor.mode==='ready'?'ready':'';
+  el('caption').className=rest?'result':rotor.mode==='ready'?'ready':braking?'braking':'';
   el('face').textContent=rest?t.faces.split('|')[rotor.face]:'';
   el('wish').textContent=rest?t.wishes.split('|')[rotor.face]:'';
+  const hint=el('brakeHint');
+  if(hint) hint.textContent=braking?t.stop:'';
+  const shareResult=el('shareResult');
+  if(shareResult) shareResult.hidden=!rest;
+  el('share')?.classList.toggle('has-result',rest);
   studio.draw(rotor);
 }
 let last,frame,accumulator=0;
@@ -2000,10 +2065,12 @@ play.addEventListener('pointerup',e=>{
   if(!gesture||gesture.id!==e.pointerId) return;
   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,dt=e.timeStamp-gesture.time;
   gesture=null;
-  if(Math.hypot(dx,dy)<10) {
+  const dist=Math.hypot(dx,dy);
+  if(dist<10) {
     if(dt<600) spin(0);
-  } else if(Math.abs(dx)>=10 && Math.abs(dx)>.65*Math.abs(dy)) {
-    spin(Math.sign(dx)*Math.min(64,10+34*Math.abs(dx)/Math.max(55,dt)));
+  } else {
+    const dir=Math.abs(dx)>=4?Math.sign(dx):(dy<0?1:-1);
+    spin(dir*Math.min(64,10+34*dist/Math.max(55,dt)));
   }
 });
 play.addEventListener('lostpointercapture',()=>{gesture=null;});
@@ -2023,75 +2090,148 @@ document.addEventListener('keydown',e=>{
   }
 });
 let shareTimer, shareClearTimer;
+function clearToastNode(node) {
+  if (!node) return;
+  node.classList.remove('visible');
+  if (node.matches?.(':popover-open')) { try { node.hidePopover(); } catch {} }
+  delete node.dataset.text;
+  node.textContent = '';
+}
 function setShareStatus(key) {
-  const status = el('shareStatus');
-  if (!status) return;
+  const targets = [el('shareStatus'), el('toast')];
   clearTimeout(shareTimer);
   clearTimeout(shareClearTimer);
   if (!key) {
-    status.classList.remove('visible');
-    delete status.dataset.text;
-    status.textContent = '';
+    for (const node of targets) clearToastNode(node);
     return;
   }
-  status.dataset.text = key;
-  status.textContent = messages[document.documentElement.lang][key];
-  status.classList.add('visible');
+  const active = dialog.open ? el('shareStatus') : (el('toast') || el('shareStatus'));
+  for (const node of targets) if (node && node !== active) clearToastNode(node);
+  if (!active) return;
+  active.dataset.text = key;
+  active.textContent = messages[document.documentElement.lang][key];
+  if (active.showPopover && !active.matches?.(':popover-open')) { try { active.showPopover(); } catch {} }
+  active.classList.add('visible');
   shareTimer = setTimeout(() => {
-    status.classList.remove('visible');
+    active.classList.remove('visible');
     shareClearTimer = setTimeout(() => {
-      if (!status.classList.contains('visible')) {
-        delete status.dataset.text;
-        status.textContent = '';
-      }
+      if (!active.classList.contains('visible')) clearToastNode(active);
     }, 240);
   }, 1800);
 }
-if (el('share')) {
-  el('share').onclick = async () => {
-    const t = messages[document.documentElement.lang];
-    const url = el('moreApps')?.href ? new URL('../lucky-top/', el('moreApps').href).href : '';
-    const text = rotor.mode === 'rest'
-      ? t.title + ' · ' + t.faces.split('|')[rotor.face] + ' — ' + t.wishes.split('|')[rotor.face]
-      : t.title;
-    const payload = url ? text + '\n' + url : text;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: t.title, text, url });
-        return;
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-      }
+function renderShareCard(face, wish, title) {
+  try {
+    const table = el('walnut'), topCanvas = el('top');
+    if (!table || !topCanvas || !table.width || !topCanvas.width) return Promise.resolve(null);
+    const W = 1080, H = 1350;
+    const card = document.createElement('canvas');
+    card.width = W; card.height = H;
+    const ctx = card.getContext('2d');
+    if (!ctx) return Promise.resolve(null);
+    const tRatio = Math.max(W / table.width, H / table.height);
+    const tw = table.width * tRatio, th = table.height * tRatio;
+    ctx.drawImage(table, (W - tw) / 2, (H - th) / 2, tw, th);
+    const vig = ctx.createRadialGradient(W / 2, H * 0.44, W * 0.12, W / 2, H * 0.5, H * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(12,5,2,0.52)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    const topScale = Math.min((W * 0.96) / topCanvas.width, (H * 0.68) / topCanvas.height);
+    const dw = topCanvas.width * topScale, dh = topCanvas.height * topScale;
+    ctx.drawImage(topCanvas, (W - dw) / 2, H * 0.36 - dh / 2, dw, dh);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(20,8,2,0.75)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#ffd990';
+    ctx.font = '600 76px Georgia, "Songti TC", "Noto Serif TC", "Yu Mincho", serif';
+    ctx.fillText(face, W / 2, H * 0.75);
+    ctx.fillStyle = '#ffebcd';
+    ctx.font = '400 42px Georgia, "Songti TC", "Noto Serif TC", "Yu Mincho", serif';
+    const maxW = W * 0.82;
+    const chars = wish.includes(' ') ? wish.split(' ') : [...wish];
+    const sep = wish.includes(' ') ? ' ' : '';
+    const lines = [];
+    let line = '';
+    for (const part of chars) {
+      const test = line ? line + sep + part : part;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = part; }
+      else line = test;
     }
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
-      else {
-        const box = document.createElement('textarea');
-        box.value = payload;
-        box.setAttribute('readonly', '');
-        box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-        dialog.append(box);
-        box.select();
-        const ok = document.execCommand('copy');
-        box.remove();
-        if (!ok) throw Error('copy failed');
-      }
-      setShareStatus('shareCopied');
-    } catch {
-      setShareStatus('shareFailed');
-    }
-  };
+    if (line) lines.push(line);
+    lines.slice(0, 3).forEach((ln, idx) => ctx.fillText(ln, W / 2, H * 0.835 + idx * 58));
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = 'rgba(240,215,174,0.68)';
+    ctx.font = '500 24px system-ui, sans-serif';
+    ctx.fillText(title + ' · LuckyTop', W / 2, H - 56);
+    return new Promise(resolve => {
+      card.toBlob(blob => {
+        if (!blob || typeof File === 'undefined') { resolve(null); return; }
+        try { resolve(new File([blob], 'lucky-top-wish.png', { type: 'image/png' })); }
+        catch { resolve(null); }
+      }, 'image/png');
+    });
+  } catch {
+    return Promise.resolve(null);
+  }
 }
+async function shareCurrent() {
+  const code = document.documentElement.lang;
+  const t = messages[code];
+  const base = el('moreApps')?.href ? new URL('../lucky-top/', el('moreApps').href) : null;
+  if (base && code && code !== 'en') base.searchParams.set('lang', code);
+  const url = base ? base.href : '';
+  const isResult = rotor.mode === 'rest';
+  const face = isResult ? t.faces.split('|')[rotor.face] : '';
+  const wish = isResult ? t.wishes.split('|')[rotor.face] : '';
+  const text = isResult ? t.title + ' · ' + face + ' — ' + wish : t.title;
+  const payload = url ? text + '\n' + url : text;
+  if (navigator.share) {
+    try {
+      const cardFile = isResult ? await renderShareCard(face, wish, t.title) : null;
+      if (cardFile && navigator.canShare?.({ files: [cardFile] })) {
+        await navigator.share({ title: t.title, text, url, files: [cardFile] });
+      } else {
+        await navigator.share({ title: t.title, text, url });
+      }
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
+    else {
+      const box = document.createElement('textarea');
+      box.value = payload;
+      box.setAttribute('readonly', '');
+      box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      (dialog.open ? dialog : document.body).append(box);
+      box.select();
+      const ok = document.execCommand('copy');
+      box.remove();
+      if (!ok) throw Error('copy failed');
+    }
+    setShareStatus('shareCopied');
+  } catch {
+    setShareStatus('shareFailed');
+  }
+}
+if (el('share')) el('share').onclick = shareCurrent;
+if (el('shareResult')) el('shareResult').onclick = shareCurrent;
 document.addEventListener('visibilitychange',resume);
 el('help').onclick=()=>{setShareStatus(null);dialog.showModal();dialog.scrollTop=0;resume();};
 dialog.addEventListener('close',()=>{setShareStatus(null);play.focus({preventScroll:true});resume();});
 studio.resize();
 translate();
-let dimensions=play.clientWidth+':'+play.clientHeight;
+let dimensions=play.clientWidth+':'+play.clientHeight, resizeTimer;
 new ResizeObserver(()=>{
   const next=play.clientWidth+':'+play.clientHeight;
   if(next===dimensions) return;
-  dimensions=next;studio.resize();studio.draw(rotor);
+  dimensions=next;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{studio.resize();studio.draw(rotor);},120);
 }).observe(play);
 </script>
 </body>

@@ -208,11 +208,16 @@ sound.onclick=()=>{
   }
 };
 function present() {
-  const t=messages[document.documentElement.lang],rest=rotor.mode==='rest';
+  const t=messages[document.documentElement.lang],rest=rotor.mode==='rest',braking=rotor.moving&&rotor.brake;
   play.setAttribute('aria-label',rotor.moving?t.stop:t.flick);
-  el('caption').className=rest?'result':rotor.mode==='ready'?'ready':'';
+  el('caption').className=rest?'result':rotor.mode==='ready'?'ready':braking?'braking':'';
   el('face').textContent=rest?t.faces.split('|')[rotor.face]:'';
   el('wish').textContent=rest?t.wishes.split('|')[rotor.face]:'';
+  const hint=el('brakeHint');
+  if(hint) hint.textContent=braking?t.stop:'';
+  const shareResult=el('shareResult');
+  if(shareResult) shareResult.hidden=!rest;
+  el('share')?.classList.toggle('has-result',rest);
   studio.draw(rotor);
 }
 let last,frame,accumulator=0;
@@ -271,10 +276,12 @@ play.addEventListener('pointerup',e=>{
   if(!gesture||gesture.id!==e.pointerId) return;
   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,dt=e.timeStamp-gesture.time;
   gesture=null;
-  if(Math.hypot(dx,dy)<10) {
+  const dist=Math.hypot(dx,dy);
+  if(dist<10) {
     if(dt<600) spin(0);
-  } else if(Math.abs(dx)>=10 && Math.abs(dx)>.65*Math.abs(dy)) {
-    spin(Math.sign(dx)*Math.min(64,10+34*Math.abs(dx)/Math.max(55,dt)));
+  } else {
+    const dir=Math.abs(dx)>=4?Math.sign(dx):(dy<0?1:-1);
+    spin(dir*Math.min(64,10+34*dist/Math.max(55,dt)));
   }
 });
 play.addEventListener('lostpointercapture',()=>{gesture=null;});
@@ -294,73 +301,146 @@ document.addEventListener('keydown',e=>{
   }
 });
 let shareTimer, shareClearTimer;
+function clearToastNode(node) {
+  if (!node) return;
+  node.classList.remove('visible');
+  if (node.matches?.(':popover-open')) { try { node.hidePopover(); } catch {} }
+  delete node.dataset.text;
+  node.textContent = '';
+}
 function setShareStatus(key) {
-  const status = el('shareStatus');
-  if (!status) return;
+  const targets = [el('shareStatus'), el('toast')];
   clearTimeout(shareTimer);
   clearTimeout(shareClearTimer);
   if (!key) {
-    status.classList.remove('visible');
-    delete status.dataset.text;
-    status.textContent = '';
+    for (const node of targets) clearToastNode(node);
     return;
   }
-  status.dataset.text = key;
-  status.textContent = messages[document.documentElement.lang][key];
-  status.classList.add('visible');
+  const active = dialog.open ? el('shareStatus') : (el('toast') || el('shareStatus'));
+  for (const node of targets) if (node && node !== active) clearToastNode(node);
+  if (!active) return;
+  active.dataset.text = key;
+  active.textContent = messages[document.documentElement.lang][key];
+  if (active.showPopover && !active.matches?.(':popover-open')) { try { active.showPopover(); } catch {} }
+  active.classList.add('visible');
   shareTimer = setTimeout(() => {
-    status.classList.remove('visible');
+    active.classList.remove('visible');
     shareClearTimer = setTimeout(() => {
-      if (!status.classList.contains('visible')) {
-        delete status.dataset.text;
-        status.textContent = '';
-      }
+      if (!active.classList.contains('visible')) clearToastNode(active);
     }, 240);
   }, 1800);
 }
-if (el('share')) {
-  el('share').onclick = async () => {
-    const t = messages[document.documentElement.lang];
-    const url = el('moreApps')?.href ? new URL('../lucky-top/', el('moreApps').href).href : '';
-    const text = rotor.mode === 'rest'
-      ? t.title + ' · ' + t.faces.split('|')[rotor.face] + ' — ' + t.wishes.split('|')[rotor.face]
-      : t.title;
-    const payload = url ? text + '\n' + url : text;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: t.title, text, url });
-        return;
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-      }
+function renderShareCard(face, wish, title) {
+  try {
+    const table = el('walnut'), topCanvas = el('top');
+    if (!table || !topCanvas || !table.width || !topCanvas.width) return Promise.resolve(null);
+    const W = 1080, H = 1350;
+    const card = document.createElement('canvas');
+    card.width = W; card.height = H;
+    const ctx = card.getContext('2d');
+    if (!ctx) return Promise.resolve(null);
+    const tRatio = Math.max(W / table.width, H / table.height);
+    const tw = table.width * tRatio, th = table.height * tRatio;
+    ctx.drawImage(table, (W - tw) / 2, (H - th) / 2, tw, th);
+    const vig = ctx.createRadialGradient(W / 2, H * 0.44, W * 0.12, W / 2, H * 0.5, H * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(12,5,2,0.52)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    const topScale = Math.min((W * 0.96) / topCanvas.width, (H * 0.68) / topCanvas.height);
+    const dw = topCanvas.width * topScale, dh = topCanvas.height * topScale;
+    ctx.drawImage(topCanvas, (W - dw) / 2, H * 0.36 - dh / 2, dw, dh);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(20,8,2,0.75)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#ffd990';
+    ctx.font = '600 76px Georgia, "Songti TC", "Noto Serif TC", "Yu Mincho", serif';
+    ctx.fillText(face, W / 2, H * 0.75);
+    ctx.fillStyle = '#ffebcd';
+    ctx.font = '400 42px Georgia, "Songti TC", "Noto Serif TC", "Yu Mincho", serif';
+    const maxW = W * 0.82;
+    const chars = wish.includes(' ') ? wish.split(' ') : [...wish];
+    const sep = wish.includes(' ') ? ' ' : '';
+    const lines = [];
+    let line = '';
+    for (const part of chars) {
+      const test = line ? line + sep + part : part;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = part; }
+      else line = test;
     }
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
-      else {
-        const box = document.createElement('textarea');
-        box.value = payload;
-        box.setAttribute('readonly', '');
-        box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-        dialog.append(box);
-        box.select();
-        const ok = document.execCommand('copy');
-        box.remove();
-        if (!ok) throw Error('copy failed');
-      }
-      setShareStatus('shareCopied');
-    } catch {
-      setShareStatus('shareFailed');
-    }
-  };
+    if (line) lines.push(line);
+    lines.slice(0, 3).forEach((ln, idx) => ctx.fillText(ln, W / 2, H * 0.835 + idx * 58));
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = 'rgba(240,215,174,0.68)';
+    ctx.font = '500 24px system-ui, sans-serif';
+    ctx.fillText(title + ' · LuckyTop', W / 2, H - 56);
+    return new Promise(resolve => {
+      card.toBlob(blob => {
+        if (!blob || typeof File === 'undefined') { resolve(null); return; }
+        try { resolve(new File([blob], 'lucky-top-wish.png', { type: 'image/png' })); }
+        catch { resolve(null); }
+      }, 'image/png');
+    });
+  } catch {
+    return Promise.resolve(null);
+  }
 }
+async function shareCurrent() {
+  const code = document.documentElement.lang;
+  const t = messages[code];
+  const base = el('moreApps')?.href ? new URL('../lucky-top/', el('moreApps').href) : null;
+  if (base && code && code !== 'en') base.searchParams.set('lang', code);
+  const url = base ? base.href : '';
+  const isResult = rotor.mode === 'rest';
+  const face = isResult ? t.faces.split('|')[rotor.face] : '';
+  const wish = isResult ? t.wishes.split('|')[rotor.face] : '';
+  const text = isResult ? t.title + ' · ' + face + ' — ' + wish : t.title;
+  const payload = url ? text + '\n' + url : text;
+  if (navigator.share) {
+    try {
+      const cardFile = isResult ? await renderShareCard(face, wish, t.title) : null;
+      if (cardFile && navigator.canShare?.({ files: [cardFile] })) {
+        await navigator.share({ title: t.title, text, url, files: [cardFile] });
+      } else {
+        await navigator.share({ title: t.title, text, url });
+      }
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
+    else {
+      const box = document.createElement('textarea');
+      box.value = payload;
+      box.setAttribute('readonly', '');
+      box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      (dialog.open ? dialog : document.body).append(box);
+      box.select();
+      const ok = document.execCommand('copy');
+      box.remove();
+      if (!ok) throw Error('copy failed');
+    }
+    setShareStatus('shareCopied');
+  } catch {
+    setShareStatus('shareFailed');
+  }
+}
+if (el('share')) el('share').onclick = shareCurrent;
+if (el('shareResult')) el('shareResult').onclick = shareCurrent;
 document.addEventListener('visibilitychange',resume);
 el('help').onclick=()=>{setShareStatus(null);dialog.showModal();dialog.scrollTop=0;resume();};
 dialog.addEventListener('close',()=>{setShareStatus(null);play.focus({preventScroll:true});resume();});
 studio.resize();
 translate();
-let dimensions=play.clientWidth+':'+play.clientHeight;
+let dimensions=play.clientWidth+':'+play.clientHeight, resizeTimer;
 new ResizeObserver(()=>{
   const next=play.clientWidth+':'+play.clientHeight;
   if(next===dimensions) return;
-  dimensions=next;studio.resize();studio.draw(rotor);
+  dimensions=next;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{studio.resize();studio.draw(rotor);},120);
 }).observe(play);

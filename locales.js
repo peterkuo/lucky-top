@@ -47,7 +47,9 @@ const messages = {
     "shareFailed": "Unable to share or copy.",
     "errorFallback": "Something went wrong. Reload or reset settings.",
     "reloadPage": "Reload",
-    "resetSettings": "Reset settings"
+    "resetSettings": "Reset settings",
+    "shareResult": "Share this wish",
+    "offlineTools": "Offline, install & versions"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -95,7 +97,9 @@ const messages = {
     "shareFailed": "無法分享或複製。",
     "errorFallback": "發生未預期的錯誤，可重新載入或重設設定。",
     "reloadPage": "重新載入",
-    "resetSettings": "重設設定"
+    "resetSettings": "重設設定",
+    "shareResult": "分享此籤",
+    "offlineTools": "離線保存、安裝與版本"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -143,7 +147,9 @@ const messages = {
     "shareFailed": "无法分享或复制。",
     "errorFallback": "发生未预期的错误，可重新加载或重置设置。",
     "reloadPage": "重新加载",
-    "resetSettings": "重置设置"
+    "resetSettings": "重置设置",
+    "shareResult": "分享此签",
+    "offlineTools": "离线保存、安装与版本"
   },
   "ja": {
     "name": "日本語",
@@ -191,7 +197,9 @@ const messages = {
     "shareFailed": "共有またはコピーできませんでした。",
     "errorFallback": "予期しないエラーが発生しました。再読み込みか設定のリセットをお試しください。",
     "reloadPage": "再読み込み",
-    "resetSettings": "設定をリセット"
+    "resetSettings": "設定をリセット",
+    "shareResult": "この結果を共有",
+    "offlineTools": "オフライン・インストール・履歴"
   },
   "ko": {
     "name": "한국어",
@@ -239,7 +247,9 @@ const messages = {
     "shareFailed": "공유하거나 복사할 수 없습니다.",
     "errorFallback": "예상치 못한 오류가 발생했습니다. 새로고침하거나 설정을 초기화하세요.",
     "reloadPage": "새로고침",
-    "resetSettings": "설정 초기화"
+    "resetSettings": "설정 초기화",
+    "shareResult": "이 결과 공유",
+    "offlineTools": "오프라인·설치·버전"
   },
   "es": {
     "name": "Español",
@@ -287,7 +297,9 @@ const messages = {
     "shareFailed": "No se pudo compartir ni copiar.",
     "errorFallback": "Algo salió mal. Recarga la página o restablece los ajustes.",
     "reloadPage": "Recargar",
-    "resetSettings": "Restablecer ajustes"
+    "resetSettings": "Restablecer ajustes",
+    "shareResult": "Compartir este deseo",
+    "offlineTools": "Sin conexión, instalación y versiones"
   },
   "pt": {
     "name": "Português",
@@ -335,7 +347,9 @@ const messages = {
     "shareFailed": "Não foi possível compartilhar ou copiar.",
     "errorFallback": "Algo deu errado. Recarregue ou redefina as configurações.",
     "reloadPage": "Recarregar",
-    "resetSettings": "Redefinir configurações"
+    "resetSettings": "Redefinir configurações",
+    "shareResult": "Compartilhar este desejo",
+    "offlineTools": "Offline, instalação e versões"
   },
   "fr": {
     "name": "Français",
@@ -383,7 +397,9 @@ const messages = {
     "shareFailed": "Impossible de partager ou de copier.",
     "errorFallback": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
     "reloadPage": "Recharger",
-    "resetSettings": "Réinitialiser"
+    "resetSettings": "Réinitialiser",
+    "shareResult": "Partager ce vœu",
+    "offlineTools": "Hors ligne, installation et versions"
   },
   "de": {
     "name": "Deutsch",
@@ -431,7 +447,9 @@ const messages = {
     "shareFailed": "Teilen oder Kopieren nicht möglich.",
     "errorFallback": "Etwas ist schiefgelaufen. Neu laden oder Einstellungen zurücksetzen.",
     "reloadPage": "Neu laden",
-    "resetSettings": "Zurücksetzen"
+    "resetSettings": "Zurücksetzen",
+    "shareResult": "Wunsch teilen",
+    "offlineTools": "Offline, Installation & Versionen"
   },
   "it": {
     "name": "Italiano",
@@ -479,7 +497,9 @@ const messages = {
     "shareFailed": "Impossibile condividere o copiare.",
     "errorFallback": "Si è verificato un errore. Ricarica o reimposta le impostazioni.",
     "reloadPage": "Ricarica",
-    "resetSettings": "Reimposta"
+    "resetSettings": "Reimposta",
+    "shareResult": "Condividi questo augurio",
+    "offlineTools": "Offline, installazione e versioni"
   },
   "ru": {
     "name": "Русский",
@@ -527,7 +547,9 @@ const messages = {
     "shareFailed": "Не удалось поделиться или скопировать.",
     "errorFallback": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
     "reloadPage": "Перезагрузить",
-    "resetSettings": "Сбросить настройки"
+    "resetSettings": "Сбросить настройки",
+    "shareResult": "Поделиться пожеланием",
+    "offlineTools": "Офлайн, установка и версии"
   },
   "tr": {
     "name": "Türkçe",
@@ -575,7 +597,9 @@ const messages = {
     "shareFailed": "Paylaşılamadı veya kopyalanamadı.",
     "errorFallback": "Bir sorun oluştu. Sayfayı yenileyin veya ayarları sıfırlayın.",
     "reloadPage": "Yenile",
-    "resetSettings": "Ayarları sıfırla"
+    "resetSettings": "Ayarları sıfırla",
+    "shareResult": "Bu dileği paylaş",
+    "offlineTools": "Çevrimdışı, kurulum ve sürümler"
   },
   "ar": {
     "name": "العربية",
@@ -623,7 +647,9 @@ const messages = {
     "shareFailed": "تعذّرت المشاركة أو النسخ.",
     "errorFallback": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط الإعدادات.",
     "reloadPage": "إعادة التحميل",
-    "resetSettings": "إعادة الضبط"
+    "resetSettings": "إعادة الضبط",
+    "shareResult": "مشاركة هذه الأمنية",
+    "offlineTools": "دون اتصال والتثبيت والإصدارات"
   },
   "hi": {
     "name": "हिन्दी",
@@ -671,7 +697,9 @@ const messages = {
     "shareFailed": "साझा या कॉपी नहीं हो सका।",
     "errorFallback": "कुछ गलत हो गया। पुनः लोड करें या सेटिंग्स रीसेट करें।",
     "reloadPage": "पुनः लोड करें",
-    "resetSettings": "सेटिंग्स रीसेट करें"
+    "resetSettings": "सेटिंग्स रीसेट करें",
+    "shareResult": "यह शुभकामना साझा करें",
+    "offlineTools": "ऑफ़लाइन, इंस्टॉल और संस्करण"
   },
   "bn": {
     "name": "বাংলা",
@@ -719,7 +747,9 @@ const messages = {
     "shareFailed": "শেয়ার বা কপি করা যায়নি।",
     "errorFallback": "কিছু ভুল হয়েছে। পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
     "reloadPage": "পুনরায় লোড",
-    "resetSettings": "সেটিংস রিসেট"
+    "resetSettings": "সেটিংস রিসেট",
+    "shareResult": "এই শুভেচ্ছা শেয়ার করুন",
+    "offlineTools": "অফলাইন, ইনস্টল ও সংস্করণ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -767,7 +797,9 @@ const messages = {
     "shareFailed": "Tidak dapat membagikan atau menyalin.",
     "errorFallback": "Terjadi kesalahan. Muat ulang atau setel ulang pengaturan.",
     "reloadPage": "Muat ulang",
-    "resetSettings": "Setel ulang"
+    "resetSettings": "Setel ulang",
+    "shareResult": "Bagikan harapan ini",
+    "offlineTools": "Offline, pasang & versi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -815,7 +847,9 @@ const messages = {
     "shareFailed": "Không thể chia sẻ hoặc sao chép.",
     "errorFallback": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại cài đặt.",
     "reloadPage": "Tải lại",
-    "resetSettings": "Đặt lại cài đặt"
+    "resetSettings": "Đặt lại cài đặt",
+    "shareResult": "Chia sẻ lời chúc này",
+    "offlineTools": "Ngoại tuyến, cài đặt & phiên bản"
   },
   "th": {
     "name": "ไทย",
@@ -863,7 +897,9 @@ const messages = {
     "shareFailed": "ไม่สามารถแชร์หรือคัดลอกได้",
     "errorFallback": "เกิดข้อผิดพลาด ลองโหลดใหม่หรือรีเซ็ตการตั้งค่า",
     "reloadPage": "โหลดใหม่",
-    "resetSettings": "รีเซ็ตการตั้งค่า"
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "shareResult": "แชร์คำอวยพรนี้",
+    "offlineTools": "ออฟไลน์ ติดตั้ง และเวอร์ชัน"
   }
 };
 

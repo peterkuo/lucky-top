@@ -13,7 +13,7 @@
   --radius: 12px;
   --radius-lg: 18px;
   --tap-min: 44px;
-  --top-gap: 40px;
+  --top-gap: 20px;
   font: 100%/1.5 system-ui,sans-serif;
   background: var(--bg);
   color: var(--ink)
@@ -21,10 +21,10 @@
 * { box-sizing:border-box }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(16px,3svh,36px) }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 14px }
 }
 body { margin:0; overflow:hidden }
 main { position:relative; isolation:isolate; width:100%; height:100vh; height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
@@ -39,7 +39,9 @@ svg { width:25px; height:25px; stroke:currentColor; stroke-width:1.6; stroke-lin
 #sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves { display:none }
 @media (hover:hover) {
   header button:hover { background:#fff2d61f }
-  #share:hover { background:var(--accent-hover) }
+  #share:hover { background:#e4d9c4 }
+  #share.has-result:hover { background:var(--accent-hover) }
+  #shareResult:hover { background:rgba(52,87,71,.9); border-color:rgba(255,234,198,.68) }
   #offline:hover,#update:hover,#close:hover,#pastVersions a:hover,#allVersions:hover,#fatal button:hover { background:#e4d9c4 }
 }
 button:active:not(#play),#offline:active { transform:scale(.97) }
@@ -47,23 +49,30 @@ button:active:not(#play),#offline:active { transform:scale(.97) }
 #play { position:absolute; inset:0; width:100%; height:100%; padding:0; background:none; touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent; border-radius:0 }
 #play:active { cursor:grabbing }
 #play:focus-visible { outline-offset:-6px }
-#caption { position:absolute; pointer-events:none; inset-inline:6%; bottom:max(4%,env(safe-area-inset-bottom)); height:22%; display:grid; place-items:center; text-align:center; font-family:Georgia,'Songti TC','Noto Serif TC','Yu Mincho',serif; font-size:clamp(18px,2.5vmin,26px); line-height:1.52; color:#ffebcd; text-shadow:0 2px 8px #1b0901 }
-#invitation,output { grid-area:1/1; display:grid; place-items:center; gap:.56em; transition:opacity .36s ease }
+#caption { position:absolute; pointer-events:none; inset-inline:6%; bottom:max(3%,env(safe-area-inset-bottom)); height:25%; display:grid; place-items:center; text-align:center; font-family:Georgia,'Songti TC','Noto Serif TC','Yu Mincho',serif; font-size:clamp(18px,2.5vmin,26px); line-height:1.48; color:#ffebcd; text-shadow:0 2px 8px #1b0901 }
+#invitation,.result-box,#brakeHint { grid-area:1/1; display:grid; place-items:center; gap:.48em; transition:opacity .36s ease }
+output { display:grid; place-items:center; gap:.38em }
 #invitation { letter-spacing:.055em }
 #invitation svg { width:6.1em; height:1em; stroke-width:1.25; color:#ecc283 }
 .star { fill:currentColor; stroke:none }
-#caption:not(.ready) #invitation,#caption:not(.result) output { opacity:0 }
-#face { font-size:1.64em; line-height:1.2; font-weight:500; color:#ffd990 }
+#caption:not(.ready) #invitation,#caption:not(.result) .result-box,#caption:not(.braking) #brakeHint { opacity:0 }
+#brakeHint { font-family:system-ui,sans-serif; font-size:14px; letter-spacing:.06em; padding:6px 14px; border-radius:999px; background:rgba(33,19,14,.74); border:1px solid rgba(255,234,198,.24); color:#f6dfb8; text-shadow:none }
+#shareResult { pointer-events:auto; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:var(--tap-min); padding:8px 18px; margin-top:2px; border-radius:999px; background:rgba(35,19,14,.74); color:#ffeac6; border:1px solid rgba(236,194,131,.48); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); font-family:system-ui,sans-serif; font-size:14px; font-weight:500; letter-spacing:.04em; text-shadow:none; box-shadow:0 4px 16px rgba(10,4,1,.42) }
+#shareResult[hidden] { display:none }
+#shareResult svg { width:17px; height:17px; flex:none }
+#face { font-size:1.56em; line-height:1.18; font-weight:500; color:#ffd990 }
 #caption:lang(zh),#caption:lang(ja) { letter-spacing:.12em }
 #invitation:lang(zh) { letter-spacing:.2em }
 #invitation:lang(ar) { letter-spacing:normal }
 @media(max-height:520px) {
-  #caption { font-size:16px; bottom:max(2%,env(safe-area-inset-bottom)); height:19% }
-  #invitation,output { gap:3px }
-  #face { font-size:1.35em }
+  #caption { font-size:16px; bottom:max(2%,env(safe-area-inset-bottom)); height:22% }
+  #invitation,.result-box { gap:4px }
+  output { gap:2px }
+  #face { font-size:1.32em }
+  #shareResult { min-height:var(--tap-min); padding:6px 14px; font-size:13px }
   header { left:max(4%,env(safe-area-inset-left)); right:max(4%,env(safe-area-inset-right)) }
 }
-@media(max-height:365px) { #invitation svg { display:none } output { display:flex; gap:.65em } }
+@media(max-height:365px) { #invitation svg { display:none } .result-box { display:flex; align-items:center; gap:.75em; flex-wrap:wrap; justify-content:center } output { display:flex; align-items:baseline; gap:.55em } }
 dialog { color:var(--ink-surface); width:min(92vw,29rem); max-height:84vh; max-height:84dvh; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; border:1px solid var(--border-dialog); border-radius:var(--radius-lg); background:var(--surface); padding:0 22px 22px; line-height:1.65; box-shadow:0 24px 64px rgba(10,4,1,.52) }
 dialog[open] { animation:dialog-in .18s ease-out }
 dialog::backdrop { background:#160901ad }
@@ -77,12 +86,14 @@ select { max-width:66%; font-size:1rem; background:#f6efe2; border:1px solid var
 #language { min-width:112px; white-space:nowrap }
 @media(max-width:600px) { #language { min-width:7.4rem } }
 .share-bar { position:relative; margin:0 0 1rem }
-#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:var(--accent); color:var(--surface); font-weight:600; box-shadow:0 2px 8px rgba(52,87,71,.24) }
+#share { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px; background:var(--accent-soft); color:var(--ink-surface); border:1px solid var(--line-warm); font-weight:600 }
+#share.has-result { background:var(--accent); color:var(--surface); border-color:var(--accent); box-shadow:0 2px 8px rgba(52,87,71,.24) }
 #share svg { width:20px; height:20px; flex:none }
-/* Non-shifting floating toast rendered in the dialog top layer. */
-#shareStatus { position:fixed; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); z-index:20; transform:translate(-50%,8px); opacity:0; pointer-events:none; width:max-content; max-width:min(88vw,24rem); padding:9px 16px; border-radius:999px; background:#21130ef5; color:#fff2d6; border:1px solid rgba(255,234,198,.25); box-shadow:0 8px 24px rgba(10,4,1,.4); font-size:.92rem; font-weight:500; text-align:center; overflow-wrap:anywhere; transition:opacity .2s ease, transform .2s ease }
-#shareStatus.visible { opacity:1; transform:translate(-50%,0) }
-#shareStatus:empty { display:none }
+/* Non-shifting floating toast rendered in both dialog top layer and main viewport. */
+#shareStatus,#toast { position:fixed; inset:auto auto max(20px,env(safe-area-inset-bottom)) 50%; margin:0; z-index:20; transform:translate(-50%,8px); opacity:0; pointer-events:none; width:max-content; max-width:min(88vw,24rem); padding:9px 16px; border-radius:999px; background:#21130ef5; color:#fff2d6; border:1px solid rgba(255,234,198,.25); box-shadow:0 8px 24px rgba(10,4,1,.4); font-size:.92rem; font-weight:500; text-align:center; overflow-wrap:anywhere; transition:opacity .2s ease, transform .2s ease }
+#toast { z-index:40 }
+#shareStatus.visible,#toast.visible { opacity:1; transform:translate(-50%,0) }
+#shareStatus:empty,#toast:empty { display:none }
 #close { border-radius:50%; font-size:24px; line-height:1; width:46px; height:46px; padding:0; display:grid; place-items:center }
 #update { display:block; margin-top:12px }
 dialog strong { font-weight:700 }
@@ -104,7 +115,10 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem; color:var(--soft) }
 #offline { overflow-wrap:anywhere }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
+/* Keep offline, update, install and release history folded inside Help. */
+#offlineTools { margin-block:1rem; border-top:1px solid var(--line); overflow-wrap:anywhere }
+#offlineTools > summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#offlineTools[open] { padding-bottom:4px }
 #versions { margin-block:1rem; border-block:1px solid var(--line); overflow-wrap:anywhere }
 #versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
 #versions[open] { padding-bottom:10px }
@@ -133,5 +147,5 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #fatalReload { background:var(--accent); color:var(--surface); border-color:var(--accent); font-weight:600 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
-  #invitation, output, #shareStatus { transition:none }
+  #invitation, .result-box, #brakeHint, #shareStatus, #toast { transition:none }
 }

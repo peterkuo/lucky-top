@@ -77,8 +77,18 @@
         </svg>
         <span data-text="flick"></span>
       </div>
-      <output aria-live="polite" aria-atomic="true"><strong id="face"></strong><span id="wish"></span></output>
+      <div id="brakeHint" aria-hidden="true"></div>
+      <div class="result-box">
+        <output aria-live="polite" aria-atomic="true"><strong id="face"></strong><span id="wish"></span></output>
+        <button id="shareResult" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15V4m0 0-4 4m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+          <span data-text="shareResult">Share this wish</span>
+        </button>
+      </div>
     </div>
+    <div id="toast" popover="manual" role="status" aria-live="polite"></div>
   </main>
   <aside id="fatal" role="alert" aria-live="assertive" hidden>
     <p data-text="errorFallback">Something went wrong. Reload or reset settings.</p>
@@ -109,26 +119,29 @@
       <small><em>3D Fortune-Telling Spinning Top</em></small>
     </div>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <p id="cacheStatus" role="status" hidden></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="lucky-top.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    <details id="offlineTools">
+      <summary data-text="offlineTools">Offline, install &amp; versions</summary>
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <p id="cacheStatus" role="status" hidden></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="lucky-top.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
     </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>

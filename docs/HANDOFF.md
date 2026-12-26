@@ -118,3 +118,17 @@
 - **已知限制與下一步**：
   - `webApps` 公開清單待協調者統一批次同步至 `v006`。
   - 實機待測：iOS/iPad Safari 與 Android Chrome（安全區留白、工具列伸縮、系統分享面板、音效、震動、安裝與跨版手動更新）；18 語新增 `errorFallback`/`reloadPage`/`resetSettings` 待母語者複核；Google Play 同名初查維持追蹤。
+
+## v007 · 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕
+
+- **查核與授權**：2026-12-26，依 `docs/REVIEW.md`（原評分 77）與使用者授權進行全量自動化校準、測試驗證、`git commit` 與 `git push`（公開清單留待總控統一同步）。
+- **實作內容**：
+  - **Top 1（結果態條件式「分享此籤」＋祝願圖卡 PNG）**：主畫面待機與旋轉時維持零按鈕純淨木桌；唯獨停穩結果態（`rotor.mode === 'rest'`）於 `#caption` 內淡出 `#shareResult` 膠囊鈕（`pointer-events: auto`、≥ 44px 熱區、18 語 `shareResult`），點擊時以現有 `#walnut`＋`#top` 畫布本地合成 1080×1350 PNG 祝願明信片（`renderShareCard()`，支援 `navigator.share({ files })`，不支援時自動降級複製文字＋含語系參數網址至剪貼簿）；新增 `popover="manual"` 的 `#toast` 落實 R098 Top Layer Toast；「？」內 `#share` 於未抽籤時降為次要樣式，有結果態時才強調為玉綠色。
+  - **Top 2（全方向撥動、煞停視覺提示與 `ResizeObserver` 防抖）**：`app.js` 放寬 `pointerup` 斜向／垂直手勢死區改用總位移 `Math.hypot(dx, dy) >= 10`；旋轉中輕點煞停補上輕量不攔截手勢的 `#brakeHint` 提示；`ResizeObserver` 改為 120ms 防抖避免拖曳視窗時連續重算 `walnut()` 卡頓。
+  - **Top 3（瘦身 `<dialog>` 與修正頂距疊加）**：將 `<!-- web:install -->` 內的更新、離線下載、`#versions` 與雙平台安裝指南收進單一 `<details id="offlineTools">`（18 語 `offlineTools`，安裝模式自動展開以便手動更新），`offline.html` 維持乾淨替換為 `fixedVersion`；`style.css` `--top-gap` 調為 `clamp(16px, 3svh, 36px)` 避免與 `safe-area-inset-top` 雙重下推過多。
+  - **版號與離線重建**：以 `node tools/prepare-preview.mjs` 編為 `v007` 並重建 `offline.html`；補齊 `tools/verify.mjs` 回歸測試。
+- **測試與驗收結果**：
+  - `node --test tools/verify.mjs tools/top.test.mjs`：**27/27 PASS**。
+  - `stability-lint.mjs lucky-top`：**PASS（0 error, 0 warn）**。
+  - `stability-smoke.mjs lucky-top`：**PASS（5/5 gates）**。
+- **後續事項**：`webApps` 公開目錄同步已排隊（或待總控統一同步至 `v007`）。

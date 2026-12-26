@@ -393,3 +393,23 @@ test('R2 tokens, Open Graph, defensive error/prefs handling, shortcuts and CI', 
   const ci = read('.github/workflows/verify.yml');
   assert.ok(ci.includes('tools/verify.mjs') && ci.includes('tools/top.test.mjs'));
 });
+
+test('v007 review fixes: conditional shareResult, omni-flick, resize debounce and folded offlineTools', () => {
+  const html = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  assert.match(html, /id="caption"[\s\S]*?id="shareResult"[^>]*hidden/);
+  assert.match(offline, /id="caption"[\s\S]*?id="shareResult"[^>]*hidden/);
+  assert.match(html, /id="toast"/);
+  assert.match(html, /<details id="offlineTools">[\s\S]*?id="offline"[\s\S]*?<\/details>/);
+  assert.doesNotMatch(offline, /id="offlineTools"/);
+  assert.match(css, /#shareResult\s*\{[^}]*pointer-events:\s*auto/);
+  assert.match(css, /--top-gap:\s*clamp\(16px,\s*3svh,\s*36px\)/);
+  assert.match(js, /function renderShareCard\(/);
+  assert.match(js, /setTimeout\(\(\)=>\{studio\.resize\(\);studio\.draw\(rotor\);\},120\)/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.shareResult?.trim(), lang + ' shareResult');
+    assert.ok(t.offlineTools?.trim(), lang + ' offlineTools');
+  }
+});

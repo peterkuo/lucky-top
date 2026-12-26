@@ -62,6 +62,8 @@ async function connectCache() {
     if(!reg.active) throw Error('No active worker');
     if(installedMode) {
       localized(hint,'updates');
+      const tools=document.getElementById('offlineTools');
+      if(tools) tools.open=true;
       button.disabled=true;
       button.hidden=false;
       button.onclick=async()=>{
