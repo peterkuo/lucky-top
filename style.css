@@ -19,6 +19,7 @@
   color: var(--ink)
 }
 * { box-sizing:border-box }
+[hidden] { display: none !important; }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 @supports (height: 1svh) {
   :root { --top-gap: clamp(16px,3svh,36px) }
