@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'});
 const url=process.argv[2]||'http://127.0.0.1:4173/';
 assert.equal(new URL(url).hostname,'127.0.0.1');
 const names=JSON.parse(readFileSync('tools/directory-names.json'));
