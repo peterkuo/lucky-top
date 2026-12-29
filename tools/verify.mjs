@@ -413,3 +413,5 @@ test('v007 review fixes: conditional shareResult, omni-flick, resize debounce an
     assert.ok(t.offlineTools?.trim(), lang + ' offlineTools');
   }
 });
+
+import '../tests/constitution.test.mjs';

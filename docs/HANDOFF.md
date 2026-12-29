@@ -1,5 +1,10 @@
 # LuckyTop 交接
 
+## v008 · 陀螺轉動與停下（定案追溯）
+
+只補定案依據與驗收索引，未變更產品。見 [知識庫第一層](KNOWLEDGE.md) 的 `keep-lucky-top` 與 [驗收範圍](../tools/test-profile.json)。相關修改先對照原例、邊界和恢復步驟。裝置能力另驗，索引不代表實機通過。
+
+
 ## v001 首次發布交接
 
 使用者已明確同意 v001 本機存檔、推送、Pages 發布及同步清單。使用 [peterkuo/LuckyTop](https://github.com/peterkuo/LuckyTop) 公開儲存庫、main 根目錄及 [正式入口](https://peterkuo.github.io/LuckyTop/)。品牌 LuckyTop，副標 *3D Fortune-Telling Spinning Top*。首次發行的歷史清單為空。發布和驗收結果依 [Pages 部署紀錄](https://github.com/peterkuo/LuckyTop/deployments)、[main 提交紀錄](https://github.com/peterkuo/LuckyTop/commits/main/) 和本機稽核紀錄核對。
