@@ -13,7 +13,7 @@ const moreAppsLink = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/web
 const stripMoreApps = html => {
   const matches = html.match(moreAppsLink) || [];
   assert.ok(matches.length <= 1, 'Expected at most one #moreApps directory link');
-  return html.replace(moreAppsLink, '');
+  return html.replace(moreAppsLink, '').replace(/<a\b[^>]*id="feedback"[^>]*href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"[^>]*>[^<]*<\/a>/g, '');
 };
 
 test('manual update instructions require a visible update control', () => {

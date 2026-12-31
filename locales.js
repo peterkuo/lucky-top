@@ -49,7 +49,8 @@ const messages = {
     "reloadPage": "Reload",
     "resetSettings": "Reset settings",
     "shareResult": "Share this wish",
-    "offlineTools": "Offline, install & versions"
+    "offlineTools": "Offline, install & versions",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -99,7 +100,8 @@ const messages = {
     "reloadPage": "重新載入",
     "resetSettings": "重設設定",
     "shareResult": "分享此籤",
-    "offlineTools": "離線保存、安裝與版本"
+    "offlineTools": "離線保存、安裝與版本",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -149,7 +151,8 @@ const messages = {
     "reloadPage": "重新加载",
     "resetSettings": "重置设置",
     "shareResult": "分享此签",
-    "offlineTools": "离线保存、安装与版本"
+    "offlineTools": "离线保存、安装与版本",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -199,7 +202,8 @@ const messages = {
     "reloadPage": "再読み込み",
     "resetSettings": "設定をリセット",
     "shareResult": "この結果を共有",
-    "offlineTools": "オフライン・インストール・履歴"
+    "offlineTools": "オフライン・インストール・履歴",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -249,7 +253,8 @@ const messages = {
     "reloadPage": "새로고침",
     "resetSettings": "설정 초기화",
     "shareResult": "이 결과 공유",
-    "offlineTools": "오프라인·설치·버전"
+    "offlineTools": "오프라인·설치·버전",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -299,7 +304,8 @@ const messages = {
     "reloadPage": "Recargar",
     "resetSettings": "Restablecer ajustes",
     "shareResult": "Compartir este deseo",
-    "offlineTools": "Sin conexión, instalación y versiones"
+    "offlineTools": "Sin conexión, instalación y versiones",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -349,7 +355,8 @@ const messages = {
     "reloadPage": "Recarregar",
     "resetSettings": "Redefinir configurações",
     "shareResult": "Compartilhar este desejo",
-    "offlineTools": "Offline, instalação e versões"
+    "offlineTools": "Offline, instalação e versões",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -399,7 +406,8 @@ const messages = {
     "reloadPage": "Recharger",
     "resetSettings": "Réinitialiser",
     "shareResult": "Partager ce vœu",
-    "offlineTools": "Hors ligne, installation et versions"
+    "offlineTools": "Hors ligne, installation et versions",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -449,7 +457,8 @@ const messages = {
     "reloadPage": "Neu laden",
     "resetSettings": "Zurücksetzen",
     "shareResult": "Wunsch teilen",
-    "offlineTools": "Offline, Installation & Versionen"
+    "offlineTools": "Offline, Installation & Versionen",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -499,7 +508,8 @@ const messages = {
     "reloadPage": "Ricarica",
     "resetSettings": "Reimposta",
     "shareResult": "Condividi questo augurio",
-    "offlineTools": "Offline, installazione e versioni"
+    "offlineTools": "Offline, installazione e versioni",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -549,7 +559,8 @@ const messages = {
     "reloadPage": "Перезагрузить",
     "resetSettings": "Сбросить настройки",
     "shareResult": "Поделиться пожеланием",
-    "offlineTools": "Офлайн, установка и версии"
+    "offlineTools": "Офлайн, установка и версии",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -599,7 +610,8 @@ const messages = {
     "reloadPage": "Yenile",
     "resetSettings": "Ayarları sıfırla",
     "shareResult": "Bu dileği paylaş",
-    "offlineTools": "Çevrimdışı, kurulum ve sürümler"
+    "offlineTools": "Çevrimdışı, kurulum ve sürümler",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -649,7 +661,8 @@ const messages = {
     "reloadPage": "إعادة التحميل",
     "resetSettings": "إعادة الضبط",
     "shareResult": "مشاركة هذه الأمنية",
-    "offlineTools": "دون اتصال والتثبيت والإصدارات"
+    "offlineTools": "دون اتصال والتثبيت والإصدارات",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -699,7 +712,8 @@ const messages = {
     "reloadPage": "पुनः लोड करें",
     "resetSettings": "सेटिंग्स रीसेट करें",
     "shareResult": "यह शुभकामना साझा करें",
-    "offlineTools": "ऑफ़लाइन, इंस्टॉल और संस्करण"
+    "offlineTools": "ऑफ़लाइन, इंस्टॉल और संस्करण",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -749,7 +763,8 @@ const messages = {
     "reloadPage": "পুনরায় লোড",
     "resetSettings": "সেটিংস রিসেট",
     "shareResult": "এই শুভেচ্ছা শেয়ার করুন",
-    "offlineTools": "অফলাইন, ইনস্টল ও সংস্করণ"
+    "offlineTools": "অফলাইন, ইনস্টল ও সংস্করণ",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -799,7 +814,8 @@ const messages = {
     "reloadPage": "Muat ulang",
     "resetSettings": "Setel ulang",
     "shareResult": "Bagikan harapan ini",
-    "offlineTools": "Offline, pasang & versi"
+    "offlineTools": "Offline, pasang & versi",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -849,7 +865,8 @@ const messages = {
     "reloadPage": "Tải lại",
     "resetSettings": "Đặt lại cài đặt",
     "shareResult": "Chia sẻ lời chúc này",
-    "offlineTools": "Ngoại tuyến, cài đặt & phiên bản"
+    "offlineTools": "Ngoại tuyến, cài đặt & phiên bản",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -899,7 +916,8 @@ const messages = {
     "reloadPage": "โหลดใหม่",
     "resetSettings": "รีเซ็ตการตั้งค่า",
     "shareResult": "แชร์คำอวยพรนี้",
-    "offlineTools": "ออฟไลน์ ติดตั้ง และเวอร์ชัน"
+    "offlineTools": "ออฟไลน์ ติดตั้ง และเวอร์ชัน",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
